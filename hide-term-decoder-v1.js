@@ -368,6 +368,7 @@
     if (!button) return;
     button.onclick = () => {
       try {
+        if (window.HideSpeak) return void window.HideSpeak.say(button.dataset.speak || '', { lang: 'ko-KR' });
         const u = new SpeechSynthesisUtterance(button.dataset.speak || '');
         u.lang = 'ko-KR';
         window.speechSynthesis.speak(u);

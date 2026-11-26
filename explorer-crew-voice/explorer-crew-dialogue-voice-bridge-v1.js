@@ -84,6 +84,8 @@
     active.finish({ok:false,status:'INTERRUPTED',key:active.key});active=null;}
   }
   function play(input){
+   const hs=globalThis.HideSpeak;
+   if(hs&&hs.mode==='TTS'){stop();const said=String(input?.dialogue?.text||'');return Promise.resolve(said&&hs.say(said,{lang:'ko-KR',rate:.96})?{ok:true,status:'DEVICE_TTS',mode:'DEVICE_TTS'}:{ok:false,status:'NO_TTS'})}
    const r=resolve(input);
    if(!r.ok)return Promise.resolve(r);
    if(!AudioCtor)return Promise.resolve({ok:false,status:'NO_AUDIO_DEVICE',key:r.key});

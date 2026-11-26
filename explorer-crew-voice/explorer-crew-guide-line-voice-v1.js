@@ -25,6 +25,7 @@
  }
  // Returns true when a recording was started; fallback() runs if the file then fails to load or play.
  function play(text,consumer,fallback){
+  if(root.HideSpeak?.mode==='TTS')return false; // caller speaks with device TTS
   const url=urlFor(text,consumer);
   if(!url||typeof root.Audio!=='function')return false;
   stop();

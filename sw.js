@@ -1,5 +1,6 @@
 // release rev17: English word lists from Ready Planner (ENGLISH_WORDS_V1) + sound only on tap (2026-11-25)
 // + B11: moss-forest home, shared member profile (grade from Ready), checked 8급 readings (2026-11-26)
+// + sound: one device-TTS path (HideSpeak), recordings later (2026-11-26)
 importScripts('./hide-release-v01.js');
 const RELEASE=globalThis.HideSeekReleaseDescriptor;
 const CACHE='hide-seek:'+RELEASE.release_id;

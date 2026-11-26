@@ -156,21 +156,14 @@ function finish(card,result){
  q('#hanjaPass')?.setAttribute('disabled','');
 }
 // TRACE card shows "<meaning> <reading>" (훈음, e.g. 날 일); the voice says the same, ONLY when the child taps
-// 발음 듣기 (Taky 2026-11-25: no sound the child did not ask for). Recorded clip in the bound
-// companion's voice family when one exists (explorer-crew-voice/data-hanja-lines.js), otherwise device TTS.
+// 발음 듣기 (Taky 2026-11-25: no sound the child did not ask for). Device Korean TTS through the app's one
+// sound path (window.HideSpeak); recorded clips are a later update (Taky 2026-11-26).
 let voice=null;
 function hear(card){
  const said=card.meaning+' '+card.reading;
- const tts=()=>{if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(said);u.lang='ko-KR';u.rate=.85;speechSynthesis.speak(u)}};
  if(voice){try{voice.pause()}catch{}voice=null}
- const fam=window.TakyCrewGuideLineVoice?.familyFor?.(window.HideExplorerCrewAuthorityConsumer);
- const url=fam&&window.TakyCrewHanjaLines?.clips?.[fam+'-'+card.id];
- if(!url||typeof Audio!=='function')return tts();
- try{window.TakyCrewGuideLineVoice?.stop?.();speechSynthesis?.cancel?.()}catch{}
- const a=new Audio(url);voice=a;let failed=false;
- const fail=()=>{if(failed||voice!==a)return;failed=true;voice=null;tts()};
- a.addEventListener('error',fail,{once:true});a.addEventListener('ended',()=>{if(voice===a)voice=null},{once:true});
- try{Promise.resolve(a.play()).catch(fail)}catch{fail()}
+ if(window.HideSpeak)return window.HideSpeak.say(said,{lang:'ko-KR',rate:.85});
+ if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(said);u.lang='ko-KR';u.rate=.85;speechSynthesis.speak(u)}
 }
 function trail(){
  // small step trail for the current round: one stone per character, filled once it was met
