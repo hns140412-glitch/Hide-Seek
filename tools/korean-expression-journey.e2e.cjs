@@ -6,8 +6,11 @@
 const {chromium,devices}=require(process.env.HIDE_PW||'playwright');
 const assert=require('assert');
 const URL=process.env.HIDE_KO_URL||'http://127.0.0.1:42611/index.html';
-const ENTRY=process.env.HIDE_KO_ENTRY||'harness';
-const SIZES=(process.env.HIDE_KO_SIZES||'phone,tablet').split(',');
+// Defaults run the real app from this repo (self-hosted), so a plain `node tools/...` in the full suite works.
+// HIDE_KO_URL keeps the old external-harness mode.
+const ENTRY=process.env.HIDE_KO_ENTRY||(process.env.HIDE_KO_URL?'harness':'app');
+if(!process.env.HIDE_KO_URL&&!process.env.HIDE_KO_ROOT)process.env.HIDE_KO_ROOT=require('node:path').resolve(__dirname,'..');
+const SIZES=(process.env.HIDE_KO_SIZES||'small,phone,tablet').split(',');
 const VIEWPORTS={phone:{...devices['iPhone 13'],viewport:{width:390,height:844}},small:{...devices['iPhone SE'],viewport:{width:375,height:667}},tablet:{viewport:{width:1180,height:820},hasTouch:true,isMobile:true,deviceScaleFactor:1}};
 const MODES=['TRACE','LINK','CORE','RECALL'];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
