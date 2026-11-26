@@ -259,7 +259,9 @@ async function startHomeMode(mode){
  const verified=window.HideMemberProfileConsumerV1?.status?.();
  const profilePending=!!verified&&verified.state!=='BOUND'&&!!verified.scoped;
  if(profilePending&&verified.state==='CHOICE_REQUIRED')return hsShowNotice('위쪽에서 학습할 아이를 먼저 골라 주세요.');
- if(profilePending&&subject!=='ENGLISH'&&subject!=='HANJA')return hsShowNotice('Ready & Set에서 학년이 확인되면 이 과목을 열 수 있어요. 영어와 한자는 지금 바로 할 수 있어요.');
+ // 국어 표현 연습 is practice-only (no grade record), so it opens before the grade is confirmed, like 영어·한자.
+ const koreanPractice=subject==='KOREAN'&&!!window.HideKoreanExpressionV1?.wants?.();
+ if(profilePending&&subject!=='ENGLISH'&&subject!=='HANJA'&&!koreanPractice)return hsShowNotice('Ready & Set에서 학년이 확인되면 이 과목을 열 수 있어요. 영어와 한자는 지금 바로 할 수 있어요.');
  const readySubject=hsAssignedSubject();
  const ctx=S.sharedLearningContext||{};
  if(readySubject&&readySubject!==subject&&(ctx.session_id||new URLSearchParams(location.search).has('session_id')))
@@ -275,23 +277,27 @@ async function startHomeMode(mode){
  }
  if(subject==='HANJA')
    return window.HideHanjaPracticeV1?.open?.(key)||hsShowNotice('한자 학습 기능을 불러오지 못했습니다.');
+ // 국어: a confirmed grade with a 국어 pack keeps the existing grade path; otherwise the 표현 연습 map (흉내·꾸며 주는 말·마음 말·이어 주는 말·끝말잇기).
+ // When the grade 국어 vocabulary cannot open (no confirmed grade, no pack for that grade), 국어 opens the practice map instead of a dead end.
+ const koMap=()=>window.HideKoreanExpressionV1.open(key)||hsShowNotice('국어 표현 연습을 불러오지 못했습니다.');
+ if(koreanPractice&&profilePending)return koMap();
  const loader=window.HideLearningTermLoaderV1,decoder=window.HideTermDecoderV1;
  if(!loader||!decoder||decoder.state!=='BOUND'||typeof loader.projectSubject!=='function'||typeof decoder.selectSubject!=='function')
-   return hsShowNotice('교과별 학습 연결이 준비되지 않았습니다. 다른 과목 학습으로 대체하지 않습니다.');
+   return koreanPractice?koMap():hsShowNotice('교과별 학습 연결이 준비되지 않았습니다. 다른 과목 학습으로 대체하지 않습니다.');
  const incoming=loader.context?.()||{};
  const resolvedContext=verified?.scoped?incoming:{...incoming,school_grade:incoming.school_grade||S.profile?.school_grade||ctx.school_grade||'',school_stage:incoming.school_stage||ctx.school_stage||'',age:incoming.age||S.profile?.age||ctx.age||''};
  const grade=loader.resolveGradeContext(resolvedContext);
  if(grade.state!=='RESOLVED')
-   return hsShowNotice('학년 확인이 필요합니다. 학년을 임의로 정하지 않고 과목 추천·평가를 보류합니다.');
+   return koreanPractice?koMap():hsShowNotice('학년 확인이 필요합니다. 학년을 임의로 정하지 않고 과목 추천·평가를 보류합니다.');
  hsShowNotice('기존 '+HS_SUBJECTS.find(x=>x.id===subject).label+' 학년별 학습 자료를 확인하고 있습니다.');
  const bound=await loader.projectSubject(subject,resolvedContext);
  if(hsHomeSubject!==subject||JSON.stringify(verified)!==JSON.stringify(window.HideMemberProfileConsumerV1?.status?.()))return;
  if(bound.state!=='BOUND')
-   return hsShowNotice('해당 학년의 '+HS_SUBJECTS.find(x=>x.id===subject).label+' 학습 자료가 확인되지 않았습니다. 다른 과목을 대신 사용하지 않습니다. ('+bound.state+')');
+   return koreanPractice?koMap():hsShowNotice('해당 학년의 '+HS_SUBJECTS.find(x=>x.id===subject).label+' 학습 자료가 확인되지 않았습니다. 다른 과목을 대신 사용하지 않습니다. ('+bound.state+')');
  const selected=decoder.selectSubject(subject);
  if(selected?.state!=='BOUND')return hsShowNotice('선택 과목이 학습 엔진에 연결되지 않았습니다.');
  const snap=decoder.snapshot();
- if(!snap.cards.some(x=>x.subject===subject))return hsShowNotice('이 과목에 검증된 학습 카드가 없습니다.');
+ if(!snap.cards.some(x=>x.subject===subject))return koreanPractice?koMap():hsShowNotice('이 과목에 검증된 학습 카드가 없습니다.');
  hsHomeNotice='';
  decoder.open(key);
 }
