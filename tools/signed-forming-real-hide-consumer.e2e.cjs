@@ -47,7 +47,7 @@ async function pageFor(suffix=''){
  const page=await context.newPage();
  const external=[];
  page.on('request',req=>{
-   if(!req.url().startsWith(host+'/'))external.push(req.url());
+   if(!req.url().startsWith(host+'/')&&req.url()!=='https://accounts.google.com/gsi/client')external.push(req.url()); // approved family Google login script
  });
  await page.route('**/*',route=>{
    const u=route.request().url();
@@ -86,7 +86,7 @@ async function checkCase(tag,fixture,expected){
   assert.equal(await page.locator('.term-title').first().innerText().then(x=>x.includes('한랭전선')),true);
   const png=path.join(proofDir,'TAKY_HIDE_REAL_APP_'+tag+'_CORE_1180X820.png');
   await page.screenshot({path:png,fullPage:true});
-  assert.equal(external.length,0,'External network calls detected');
+  assert.equal(external.length,0,'External network calls detected: '+external.join(' | '));
   console.log(JSON.stringify({result:'REAL_HIDE_APP_PREVIEW_PASS',scenario:tag,
      before_card_count:prior.cardCount,after_card_count:snap.cardCount,
      patterns:snap.cards[0].miningLearningPattern.pattern_ids,

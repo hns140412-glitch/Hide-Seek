@@ -17,12 +17,14 @@ const assert = (v, note) => { if (!v) fail.push(note); };
   const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'load'});
   await page.evaluate(()=>{S.onboardingDone=true;S.settings.partnerVoice=false;currentTab='home';render()});
-  // Negative control: shipped demo worksheet must never become scored learner evidence.
+  // Negative control: shipped demo worksheet must never become scored learner evidence. Outside a Ready task it is
+  // free practice (Hide #38, no evidence emitted); inside a Ready-assigned task it must be refused.
+  await page.evaluate(()=>{S.sharedLearningContext={subject:'ENGLISH',session_id:'qa-ready-task'};hsHomeSubject='ENGLISH';currentTab='explore';render()});
   await page.click('[data-mode=trace]');
   assert(await page.evaluate(()=>validWords().length===0&&!document.querySelector('#firstNext')),'demo fixture was allowed into scored TRACE learning');
   assert(await page.evaluate(()=>S.learning.history.length===0),'demo fixture generated learning history');
   // Explicit isolated synthetic confirmed worksheet, never a real family/learner write.
-  await page.evaluate(()=>{S.sheets[0].sourceType='synthetic-qa-confirmed';S.sheets[0].recognitionMeta={reviewedAt:nowISO(),qaOnly:true};hsHomeNotice='';render()});
+  await page.evaluate(()=>{S.sharedLearningContext=null;S.sheets[0].sourceType='synthetic-qa-confirmed';S.sheets[0].recognitionMeta={reviewedAt:nowISO(),qaOnly:true};hsHomeNotice='';currentTab='explore';hsHomeSubject='ENGLISH';render()});
   await page.waitForSelector('.hs-home');
   const forest=await page.evaluate(async()=>{const raw=getComputedStyle(document.querySelector('.hs-home')).backgroundImage;const src=raw.slice(5,-2);const img=new Image();img.src=src;await img.decode();return {loaded:img.naturalWidth>0,width:img.naturalWidth,height:img.naturalHeight}});
   assert(forest.loaded,'forest image failed to load');
@@ -36,7 +38,7 @@ const assert = (v, note) => { if (!v) fail.push(note); };
   }));
   assert(home.buttons.length===4,'English default home must show four learning modes');
   assert(home.buttons.map(x=>x.mode).join(',')==='trace,link,core,recall','English home mode identity drift');
-  assert(home.bg.includes('hide_seek_forest_asset.png'),'approved background missing');
+  assert(home.bg.includes('HIDE_FOREST_CONCEPT_20261126.webp'),'approved background missing');
   assert(home.overflow<=0,'home horizontal overflow '+home.overflow);
   assert(home.topHidden==='none','old header visible');
   assert(home.buttons.every(x=>x.rect.right<=391&&x.rect.left>=0&&x.rect.bottom<=845),'button outside viewport');
@@ -54,7 +56,7 @@ const assert = (v, note) => { if (!v) fail.push(note); };
   await page.click('[data-hs-subject="ENGLISH"]');
   assert(await page.locator('.hs-mode-sign').count()===4,'English mode stage did not return');
   async function mode(id,selector,phase){
-    await page.evaluate(()=>{currentTab='home';viewStack=[];render()});
+    await page.evaluate(()=>{currentTab='explore';hsHomeSubject='ENGLISH';viewStack=[];render()});
     await page.click('[data-mode='+id+']');
     await page.waitForSelector(selector);
     const actual=await page.evaluate(()=>S.learning.phase);
@@ -63,7 +65,7 @@ const assert = (v, note) => { if (!v) fail.push(note); };
   await mode('trace','#firstNext','first');
   await mode('link','.tile-eng','connection');
   await mode('core','[data-piece-key]','core');
-  assert(await page.evaluate(()=>getComputedStyle(document.querySelector('.hs-learning-forest-hero')).backgroundImage.includes('hide_seek_forest_asset.png')),'CORE forest hero scene missing');
+  assert(await page.evaluate(()=>getComputedStyle(document.querySelector('.hs-learning-forest-hero')).backgroundImage.includes('HIDE_FOREST_CONCEPT_20261126.webp')),'CORE forest hero scene missing');
   await page.screenshot({path:'D:/Git PWA/Hide & Seek/.local/HIDE_CORE_ACTUAL_20261017.png'});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'CORE horizontal overflow');
   const coreControl=await page.evaluate(()=>({check:document.querySelector('#hsPedagogyCheck').getBoundingClientRect().bottom,nav:document.querySelector('#bottomNav').getBoundingClientRect().top,bubble:getComputedStyle(document.querySelector('#partnerBar')).display}));
@@ -111,7 +113,7 @@ const assert = (v, note) => { if (!v) fail.push(note); };
   }));
   assert(leak.slots.every(x=>x==='_')&&!leak.answerVisible,'CORE hint auto-fills letters or reveals answer '+JSON.stringify(leak));
   await mode('recall','#hsRecallAnswer','recall');
-  assert(await page.evaluate(()=>getComputedStyle(document.querySelector('.hs-learning-forest-hero')).backgroundImage.includes('hide_seek_forest_asset.png')),'RECALL forest hero scene missing');
+  assert(await page.evaluate(()=>getComputedStyle(document.querySelector('.hs-learning-forest-hero')).backgroundImage.includes('HIDE_FOREST_CONCEPT_20261126.webp')),'RECALL forest hero scene missing');
   await page.screenshot({path:'D:/Git PWA/Hide & Seek/.local/HIDE_RECALL_ACTUAL_20261017.png'});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'RECALL horizontal overflow');
   const recallControl=await page.evaluate(()=>({check:document.querySelector('#hsPedagogyCheck').getBoundingClientRect().bottom,nav:document.querySelector('#bottomNav').getBoundingClientRect().top,bubble:getComputedStyle(document.querySelector('#partnerBar')).display}));

@@ -1,6 +1,6 @@
 'use strict';
 const {chromium}=require('D:/Git PWA/Play Camp/node_modules/playwright-core'),{spawn}=require('node:child_process'),path=require('node:path');
-const root=path.resolve(__dirname,'..'),host='D:/Git PWA/TAKY/ENFORCEMENT/family_qa_local_static_host.cjs',port=49800+Math.floor(Math.random()*200);
+const root=path.resolve(__dirname,'..'),host='D:/Git PWA/TAKY/ENFORCEMENT/family_qa_local_static_host.cjs',port=42700+Math.floor(Math.random()*200);
 (async()=>{
  const srv=spawn(process.execPath,[host,root,String(port)],{stdio:['ignore','pipe','pipe'],windowsHide:true});
  await new Promise((yes,no)=>{srv.stdout.on('data',b=>String(b).includes('READY')&&yes());srv.on('exit',()=>no(Error('host stopped')));setTimeout(()=>no(Error('host timeout')),9000)});
@@ -16,14 +16,14 @@ const root=path.resolve(__dirname,'..'),host='D:/Git PWA/TAKY/ENFORCEMENT/family
   await page.click('#nextProfileName');
   const first=await page.evaluate(()=>({name:S.profile.displayName,grade:S.profile.school_grade,stage:S.profile.school_stage}));
   if(first.grade!==5||first.stage!=='elementary')throw Error('grade not saved from onboarding '+JSON.stringify(first));
-  await page.evaluate(()=>{S.onboardingDone=true;currentTab='home';hsHomeSubject='ENGLISH';render()});
+  await page.evaluate(()=>{S.onboardingDone=true;currentTab='explore';hsHomeSubject='ENGLISH';viewStack=[];render()});
   await page.click('#hsBackSubjects');
   await page.click('[data-hs-subject=SCIENCE]');
   await page.click('[data-mode=trace]');
   await page.waitForSelector('.term-decoder-shell',{timeout:15000});
   const learned=await page.evaluate(()=>{const r=HideTermDecoderV1.snapshot();return {subject:r.selectedSubject,projection:r.engineProjection?.subject,cards:r.cards?.length||0,grade:r.gradeContext?.grade}});
   if(learned.subject!=='SCIENCE'||learned.projection!=='SCIENCE'||learned.cards===0)throw Error('grade 5 science not projected '+JSON.stringify(learned));
-  await page.evaluate(()=>{currentTab='home';hsHomeSubject='ENGLISH';render()});
+  await page.evaluate(()=>{currentTab='explore';hsHomeSubject='ENGLISH';viewStack=[];render()});
   await page.click('#hsMenuBtn');await page.click('[data-hs-menu=settings]');await page.waitForSelector('#settingSchoolGrade');
   await page.selectOption('#settingSchoolGrade','4');
   await page.click('#saveSettings');

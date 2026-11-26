@@ -195,7 +195,7 @@ function keepInView(sel){
  });
 }
 function bindShell(){
- q('#hanjaExit').onclick=()=>{stopListening();try{speechSynthesis?.cancel?.()}catch{}if(typeof currentTab!=='undefined')currentTab='home';if(typeof renderHome==='function')renderHome()};
+ q('#hanjaExit').onclick=()=>{stopListening();try{speechSynthesis?.cancel?.()}catch{}if(typeof currentTab!=='undefined')currentTab='explore';if(typeof viewStack!=='undefined')viewStack=[];if(typeof renderHome==='function')renderHome()};
  q('#hanjaMap').onclick=()=>{stopListening();renderMap()};
 }
 function render(){

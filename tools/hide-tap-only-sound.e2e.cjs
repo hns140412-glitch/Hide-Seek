@@ -24,7 +24,7 @@ async function run(browser,name,viewport){
  const reset=()=>page.evaluate(()=>{window.__sounds.length=0});
  await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'load'});
  // partner voice ON, so any automatic partner line would be heard
- await page.evaluate(()=>{S.onboardingDone=true;S.settings.partnerVoice=true;S.guide.voice=true;delete S.hanjaPractice;currentTab='home';hsHomeSubject=null;render()});
+ await page.evaluate(()=>{S.onboardingDone=true;S.settings.partnerVoice=true;S.guide.voice=true;delete S.hanjaPractice;currentTab='explore';hsHomeSubject=null;render()});
  await page.waitForTimeout(400);
  check((await sounds()).length===0,name+' home makes no sound '+JSON.stringify(await sounds()));
  await page.evaluate(()=>{setPartner('자동으로 말하면 안 되는 문장','note',true);setPartner('이것도','fever',true)});

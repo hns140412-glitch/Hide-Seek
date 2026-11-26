@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:chil
 const {chromium}=require('D:/Git PWA/Play Camp/node_modules/playwright-core');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'.local','decision_authority_regression_20261017');
 fs.mkdirSync(out,{recursive:true});
-const port=49889,checks=[],pageErrors=[];
+const port=43777+Math.floor(Math.random()*150),checks=[],pageErrors=[];
 const provenance=JSON.parse(fs.readFileSync(path.join(root,'docs','HIDE_USER_DECISION_PROVENANCE_20261017.json'),'utf8'));
 if(provenance.schema!=='HIDE_USER_DECISION_PROVENANCE_LEDGER_20261017_V1')throw Error('SOURCE_LEDGER_MISSING');
 function add(id,expected,observed,pass,source,impact){checks.push({id,expected,observed,pass:!!pass,source,impact});}
@@ -19,7 +19,7 @@ function add(id,expected,observed,pass,source,impact){checks.push({id,expected,o
   const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
   const pg=await context.newPage();pg.on('pageerror',e=>pageErrors.push(String(e.message)));
   await pg.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'load'});
-  await pg.evaluate(()=>{S.onboardingDone=true;S.settings.partnerVoice=false;currentTab='home';render()});
+  await pg.evaluate(()=>{S.onboardingDone=true;S.settings.partnerVoice=false;currentTab='explore';render()});
   await pg.waitForSelector('.hs-mode-sign');
   const nav=await pg.evaluate(()=>[...document.querySelectorAll('#bottomNav [data-tab]')].map(x=>({id:x.dataset.tab,label:x.innerText.trim()})));
   add('USER_0922_NAV_HOME_EXPLORE_CATCH',
@@ -38,7 +38,7 @@ function add(id,expected,observed,pass,source,impact){checks.push({id,expected,o
    recognitionMeta:{reviewedAt:'2026-10-16T09:00:00Z',qaOnly:true},
    items:Array.from({length:12},(_,k)=>({id:'qa-'+g+'-'+k,eng:'testword'+g+'x'+k,kor:'검증용 뜻 '+g+'-'+k,needsReview:false,learningStats:{}}))}));
    S.activeSheetId='qa-source-0';const result=HideEnglishCycleV1.enable();
-   window.__testCycleState=result.state;currentTab='home';render()});
+   window.__testCycleState=result.state;currentTab='explore';hsHomeSubject='ENGLISH';render()});
   const total=await pg.evaluate(()=>({count:validWords().length,state:window.__testCycleState,sourceNew:HideEnglishCycleV1.compose().newCount,sourceReview:HideEnglishCycleV1.compose().reviewCount}));
   add('USER_12_24_COMPOSITION_SOURCE_PROVENANCE','Confirmed new 12 + separate review 24 and provenance',total,total.state==='ENABLED'&&total.count===36&&total.sourceNew===12&&total.sourceReview===24,'USER 2026-10-01 and original approved learning scope','data counts');
   await pg.click('[data-mode=trace]');
@@ -59,7 +59,7 @@ function add(id,expected,observed,pass,source,impact){checks.push({id,expected,o
   add('FIRST_FIND_RETRIEVAL_NOT_SIMPLY_EXPOSURE','First unaided recall distinct from exposure and unverifiable prior memorization',firstFind,
     Object.values(firstFind).every(Boolean),
     'Direct USER 2026-09-20T23:27:06Z and 23:27:15Z','P0 separate exposure, first recall, and assisted result');
-  await pg.evaluate(()=>{currentTab='home';render()});
+  await pg.evaluate(()=>{currentTab='explore';hsHomeSubject='ENGLISH';render()});
   await pg.click('[data-mode=link]');
   const link=await pg.evaluate(()=>({headline:document.querySelector('#view')?.innerText.slice(0,180),
    hasPairTiles:document.querySelectorAll('.tile').length,principleStep:document.querySelectorAll('[data-link-principle],.link-principle,#linkPrinciple').length,

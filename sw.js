@@ -1,4 +1,5 @@
 // release rev17: English word lists from Ready Planner (ENGLISH_WORDS_V1) + sound only on tap (2026-11-25)
+// + B11: moss-forest home, shared member profile (grade from Ready), checked 8급 readings (2026-11-26)
 importScripts('./hide-release-v01.js');
 const RELEASE=globalThis.HideSeekReleaseDescriptor;
 const CACHE='hide-seek:'+RELEASE.release_id;
@@ -130,6 +131,8 @@ const CORE=[
   './data/hanja-reference-practice-projection-v1.json',
   './data/hanja-char-gloss-reference-v1.json',
   './assets/world/hide_seek_forest_asset.png',
+  './assets/world/HIDE_FOREST_CONCEPT_20261126.webp',
+  './hide-member-profile-consumer-v1.js',
   './hide-term-decoder-v1.js',
   './hide-learning-term-loader-v1.js',
   './data/learning-term-recommendation-packs-v1.json',

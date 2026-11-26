@@ -26,7 +26,7 @@ function ok(value,label){if(!value)fail.push(label)}
     S.sheets=[make(0,'2026-10-17'),make(1,'2026-10-15'),make(2,'2026-10-13')];
     S.activeSheetId=S.sheets[0].sheetId;
     const enabled=HideEnglishCycleV1.enable();
-    currentTab='home';hsHomeSubject='ENGLISH';render();
+    currentTab='explore';hsHomeSubject='ENGLISH';render();
     const review=HideEnglishCycleV1.compose().rows.find(x=>x.role==='REVIEW');
     review.word.wrong=3;
     renderWeak();
@@ -58,7 +58,7 @@ function ok(value,label){if(!value)fail.push(label)}
   const newTrace=await page.evaluate(()=>({word:document.querySelector('.hs-first-word').textContent,
    pager:document.querySelector('.hs-first-pager').textContent,origin:HideEnglishCycleV1.originOf(traceWords()[0].id).role}));
   ok(/1\s*\/\s*12/.test(newTrace.pager)&&newTrace.origin==='NEW','initial trace erroneously includes old review '+JSON.stringify(newTrace));
-  await page.evaluate(()=>{S.learning.traceFocusWordId='fixture-1-0';currentTab='home';render()});
+  await page.evaluate(()=>{S.learning.traceFocusWordId='fixture-1-0';currentTab='explore';render()});
   await page.click('[data-mode=trace]');
   await page.waitForSelector('.hs-first-story');
   const fresh=await page.evaluate(()=>({pager:document.querySelector('.hs-first-pager').textContent,focus:S.learning.traceFocusWordId,first:document.querySelector('.hs-first-word').textContent}));

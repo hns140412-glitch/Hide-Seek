@@ -1,6 +1,6 @@
 'use strict';
 const {chromium}=require('D:/Git PWA/Play Camp/node_modules/playwright-core'),{spawn}=require('node:child_process'),path=require('node:path');
-const root=path.resolve(__dirname,'..'),host='D:/Git PWA/TAKY/ENFORCEMENT/family_qa_local_static_host.cjs',port=49500+Math.floor(Math.random()*200);
+const root=path.resolve(__dirname,'..'),host='D:/Git PWA/TAKY/ENFORCEMENT/family_qa_local_static_host.cjs',port=43100+Math.floor(Math.random()*200);
 (async()=>{
  const srv=spawn(process.execPath,[host,root,String(port)],{stdio:['ignore','pipe','pipe'],windowsHide:true});
  await new Promise((ok,no)=>{srv.stdout.on('data',b=>String(b).includes('READY')&&ok());srv.on('exit',()=>no(Error('host stopped')));setTimeout(()=>no(Error('host timeout')),8500)});
@@ -39,12 +39,12 @@ const root=path.resolve(__dirname,'..'),host='D:/Git PWA/TAKY/ENFORCEMENT/family
     first:[document.querySelector('#ocrRows .row .eng').value,document.querySelector('#ocrRows .row .kor').value],
     unresolved:document.querySelectorAll('#ocrRows .badge.weak').length, date:document.querySelector('#hsSheetTestDate').value}));
   if(pre.rows!==12||pre.first[0]!=='apple'||pre.unresolved||pre.date!=='2026-10-19')throw Error('Batch edit not ready '+JSON.stringify(pre));
-  await page.click('#commitSheet');await page.waitForSelector('.hs-mode-sign');
+  await page.click('#commitSheet');await page.waitForSelector('#hsFirstFlip');
   const saved=await page.evaluate(()=>({count:S.sheets[0].items.length,sourceType:S.sheets[0].sourceType,
     reviewedAt:S.sheets[0].recognitionMeta.reviewedAt,testDate:S.sheets[0].testDate,words:validWords().length,
-    modes:document.querySelectorAll('.hs-mode-sign').length,sampleRetained:S.sheets.some(x=>x.sourceType==='sample')}));
-  if(saved.count!==12||saved.words!==12||saved.sourceType!=='manual'||saved.testDate!=='2026-10-19'||saved.modes!==4||!saved.reviewedAt||!saved.sampleRetained)throw Error('Saved sheet does not preserve source '+JSON.stringify(saved));
-  await page.click('[data-mode=trace]');await page.waitForSelector('#hsFirstFlip');
+    tab:currentTab,sampleRetained:S.sheets.some(x=>x.sourceType==='sample')}));
+  const currentTabAfter=saved.tab;
+  if(saved.count!==12||saved.words!==12||saved.sourceType!=='manual'||saved.testDate!=='2026-10-19'||currentTabAfter!=='explore'||!saved.reviewedAt||!saved.sampleRetained)throw Error('Saved sheet does not preserve source '+JSON.stringify(saved));
   await page.click('#hsFirstFlip');
   const actual=await page.evaluate(()=>({meaning:document.querySelector('#hsFirstAnswer').textContent,
     word:document.querySelector('.hs-first-word').textContent,source:sheet().sourceType}));

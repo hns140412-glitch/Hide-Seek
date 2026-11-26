@@ -21,7 +21,7 @@ body:has(.hs-qs-scene) .view{padding:0!important;max-width:none!important;margin
 /* scene */
 .hs-qs-scene{position:fixed;inset:0;z-index:5;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;color:var(--qs-cream);font-family:inherit;
  display:flex;flex-direction:column;padding-bottom:calc(var(--safe-bottom,10px) + 70px);background:#183f30}
-.hs-qs-scene:before{content:"";position:fixed;inset:0;z-index:0;background:#3f6b3a url("./assets/world/hide_seek_forest_asset.png") center/cover no-repeat;pointer-events:none}
+.hs-qs-scene:before{content:"";position:fixed;inset:0;z-index:0;background:#3f6b3a url("./assets/world/HIDE_FOREST_CONCEPT_20261126.webp") center/cover no-repeat;pointer-events:none}
 .hs-qs-scene:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
  background:radial-gradient(120% 60% at 50% 0%,rgba(10,40,30,.72),rgba(10,40,30,.25) 60%,transparent),linear-gradient(180deg,transparent 55%,rgba(8,30,22,.55))}
 .hs-qs-scene.is-play:after,.hs-qs-scene.is-end:after,.hs-gc-scene:after{background:linear-gradient(180deg,rgba(8,34,26,.82),rgba(8,34,26,.5) 40%,rgba(8,34,26,.35) 70%,rgba(8,30,22,.6))}

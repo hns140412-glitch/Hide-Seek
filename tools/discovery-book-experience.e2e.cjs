@@ -1,6 +1,6 @@
 'use strict';
 const {chromium}=require('D:/Git PWA/Play Camp/node_modules/playwright-core'),{spawn}=require('node:child_process'),path=require('node:path');
-const root=path.resolve(__dirname,'..'),host='D:/Git PWA/TAKY/ENFORCEMENT/family_qa_local_static_host.cjs',port=49000+Math.floor(Math.random()*300);
+const root=path.resolve(__dirname,'..'),host='D:/Git PWA/TAKY/ENFORCEMENT/family_qa_local_static_host.cjs',port=42100+Math.floor(Math.random()*300);
 (async()=>{
  const srv=spawn(process.execPath,[host,root,String(port)],{stdio:['ignore','pipe','pipe'],windowsHide:true});
  await new Promise((yes,no)=>{srv.stdout.on('data',b=>String(b).includes('READY')&&yes());srv.on('exit',()=>no(Error('host stopped')));setTimeout(()=>no(Error('host timeout')),9000)});
@@ -47,9 +47,9 @@ const root=path.resolve(__dirname,'..'),host='D:/Git PWA/TAKY/ENFORCEMENT/family
   }));
   if(!after.message.includes('—')||after.records!==first.history)throw Error('book action altered learning outcome '+JSON.stringify(after));
   await page.click('#hsRecordContinue');
-  await page.waitForSelector('.hs-journey');
-  const onward=await page.evaluate(()=>({journey:document.querySelectorAll('.hs-journey-trail li').length,phase:S.learning.phase}));
-  if(onward.journey!==6||errors.length)throw Error('book journey return broken '+JSON.stringify({onward,errors}));
+  await page.waitForSelector('.hs-home .hs-mode-stack');
+  const onward=await page.evaluate(()=>({tab:currentTab,signs:document.querySelectorAll('.hs-mode-sign,.hs-subject-sign').length,phase:S.learning.phase}));
+  if(onward.tab!=='explore'||!onward.signs||errors.length)throw Error('book return to explore broken '+JSON.stringify({onward,errors}));
   console.log(JSON.stringify({first,before,after,onward,errors},null,2));
  }catch(e){console.error('DISCOVERY_BOOK_BROWSER_ERROR '+e.stack);process.exitCode=1}
  finally{await browser?.close().catch(()=>{});srv.kill()}

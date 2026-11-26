@@ -130,7 +130,7 @@ async function load(child='child-1'){
  page.setDefaultNavigationTimeout(8000);
  checkpoint('NEW_PAGE_'+child);
  const requests=[];
- page.on('request',req=>requests.push(req.url()));
+ page.on('request',req=>{if(req.url()!=='https://accounts.google.com/gsi/client')requests.push(req.url())}); // approved family Google login script
  await page.route('**/*',route=>{
   const u=route.request().url();
   if(u.startsWith(appUrl+'/')||u.startsWith(apiUrl+'/'))return route.continue();

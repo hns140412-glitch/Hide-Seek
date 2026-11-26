@@ -588,7 +588,7 @@
   function wrapSaveForBridge() {
     save = function bridgedSave() {
       originalSave();
-      if (bridgePersisting) return;
+      if (bridgePersisting || globalThis.HideProfileBindingInProgress===true) return;
       ensureCaptureResumeChip();
       ensureBaseCampChip();
       snapshotChanged();
@@ -605,7 +605,8 @@
   }
 
   async function syncFamilyCharacterProfile() {
-    const memberId = getContext().child_id || null;
+    const verified=window.HideMemberProfileConsumerV1?.status?.();
+    const memberId=verified?.state==='BOUND'?verified.member_id:null;
     const adapter = window.HideFamilyCharacterProfileAdapterV1;
     if (!memberId || !adapter) return { state:'NO_BINDING' };
     try {
@@ -621,6 +622,8 @@
           if (runtimeRef) assetSource = 'SIGNED_READ';
         } catch {}
       }
+      const still=window.HideMemberProfileConsumerV1?.status?.();
+      if(still?.state!=='BOUND'||still.member_id!==memberId||still.family_id!==verified.family_id||p.member_id!==memberId)return {state:'STALE_CHARACTER_PROFILE_ABORTED'};
       S.profile = {
         ...(S.profile || {}),
         memberId: p.member_id,
@@ -675,6 +678,7 @@
       emitChildAuthoredReflection,
       ensureChildReflectionProducer,
       syncFamilyCharacterProfile,
+      resetProfileBaseline:()=>{lastSnapshot=JSON.stringify(buildTaskSnapshot())},
       isSafeUpdatePoint
     });
   }

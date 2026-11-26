@@ -32,7 +32,7 @@ const COPY=Object.freeze({
 
 const ROUNDS={
  letter:{
-  id:'letter',icon:'🔤',tag:'MISSING LETTER',title:'빠진 글자',seconds:20,
+  id:'letter',icon:'',tag:'MISSING LETTER',title:'빠진 글자',seconds:20,
   rule:'뜻을 보고, 숨은 글자 하나를 톡!',
   level:'PARTIAL_ORTHOGRAPHIC_RECALL',
   usable:w=>/[a-z]/i.test(w.eng)&&w.eng.replace(/[^a-z]/gi,'').length>=3,
@@ -60,7 +60,7 @@ const ROUNDS={
   reveal(p,root){root.querySelectorAll('[data-qs-pick]').forEach(b=>b.classList.toggle('is-answer',b.dataset.qsPick===p.answer));const g=root.querySelector('.hs-qs-gap');if(g){g.textContent=p.target.eng[p.at];g.classList.add('is-open')}}
  },
  flash:{
-  id:'flash',icon:'🍃',tag:'LEAF FLASH',title:'반짝 숨기',seconds:30,
+  id:'flash',icon:'',tag:'LEAF FLASH',title:'반짝 숨기',seconds:30,
   rule:'단어 4개가 잎 뒤로 숨어요. 뜻에 맞는 잎을 톡!',
   level:'RECOGNITION_MEANING_TO_WORD',
   usable:w=>!!w.eng,
@@ -92,7 +92,7 @@ const ROUNDS={
   reveal(p,root){root.querySelector('[data-qs-leaves]')?.classList.remove('is-hidden');root.querySelectorAll('[data-qs-pick]').forEach(b=>b.classList.toggle('is-answer',b.dataset.qsPick===p.answer))}
  },
  pair:{
-  id:'pair',icon:'🤝',tag:'MATCH O·X',title:'맞는 짝?',seconds:20,
+  id:'pair',icon:'',tag:'MATCH O·X',title:'맞는 짝?',seconds:20,
   rule:'단어와 뜻이 짝이 맞으면 O, 아니면 X를 톡!',
   level:'RECOGNITION_PAIR_VERIFY',
   usable:w=>!!w.eng,
@@ -343,7 +343,7 @@ window.HideQuickSeekV1=Object.freeze({
  version:VERSION,config:CONFIG,copy:COPY,
  rounds:()=>Object.keys(ROUNDS),
  open:openHub,start,
- registerRound(def){if(!def||!def.id||ROUNDS[def.id]||typeof def.build!=='function'||typeof def.render!=='function'||typeof def.judge!=='function')return false;ROUNDS[def.id]=Object.assign({icon:'🌿',seconds:20,usable:()=>true,reveal(){}},def);return true},
+ registerRound(def){if(!def||!def.id||ROUNDS[def.id]||typeof def.build!=='function'||typeof def.render!=='function'||typeof def.judge!=='function')return false;ROUNDS[def.id]=Object.assign({icon:'',seconds:20,usable:()=>true,reveal(){}},def);return true},
  activeRun:()=>run?{id:run.id,round:run.round.id,status:run.status}:null
 });
 })();

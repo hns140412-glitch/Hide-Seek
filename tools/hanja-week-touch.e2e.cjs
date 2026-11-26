@@ -22,7 +22,7 @@ async function run(browser,name,viewport){
   class F{start(){setTimeout(()=>{const t=window.__say;if(!t){this.onerror&&this.onerror({error:'no-speech'});this.onend&&this.onend();return}const res=[{transcript:t,confidence:.9}];res.isFinal=true;this.onresult&&this.onresult({results:[res]});this.onend&&this.onend()},150)}stop(){}abort(){}}
   window.SpeechRecognition=F;window.webkitSpeechRecognition=F;
   window.TAKY_FAMILY_RUNTIME=Object.freeze({apiBaseUrl:'https://central.test/',getToken:async()=>'t'.repeat(40),getFamilyId:async()=>'TAKY-HOME',
-   currentSession:async()=>({family_id:'TAKY-HOME',self_member_id:'OWNER',authorized_member_ids:['OWNER','SPOUSE','CHILD']})});
+   currentSession:async()=>({family_id:'TAKY-HOME',self_member_id:'OWNER',authorized_member_ids:['OWNER','CHILD']})});
  });
  let reply={status:404,body:{ok:false,reason:'USER_DATA_RECORD_NOT_FOUND'}};const asked=[];
  await ctx.route('https://central.test/**',async r=>{
@@ -35,7 +35,7 @@ async function run(browser,name,viewport){
  const tap=async sel=>{await page.locator(sel).first().tap();await page.waitForTimeout(120)};
  const shot=async label=>page.screenshot({path:path.join(shotDir,'hanja-week-'+name+'-'+label+'.png')});
  const refresh=()=>page.evaluate(()=>window.HideHanjaWeekV1.refresh());
- const openHanja=async m=>{await page.evaluate(()=>{S.onboardingDone=true;S.settings.partnerVoice=false;currentTab='home';hsHomeSubject=null;render()});await tap('[data-hs-subject=HANJA]');await tap('[data-mode='+m+']');await page.waitForSelector('.hs-hanja-learning .hs-hanja-camplabel',{timeout:15000})};
+ const openHanja=async m=>{await page.evaluate(()=>{S.onboardingDone=true;S.settings.partnerVoice=false;currentTab='explore';hsHomeSubject=null;render()});await tap('[data-hs-subject=HANJA]');await tap('[data-mode='+m+']');await page.waitForSelector('.hs-hanja-learning .hs-hanja-camplabel',{timeout:15000})};
  await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'load'});
  await page.evaluate(()=>{delete S.hanjaPractice;delete S.hanjaWeek});
 
@@ -88,7 +88,7 @@ async function run(browser,name,viewport){
  const recs=await page.evaluate(()=>S.hanjaPractice.records.filter(r=>r.scope==='WEEK'));
  const dec=recs.find(r=>r.char==='減'),moon=recs.find(r=>r.char==='月'),sun=recs.find(r=>r.char==='日');
  check(recs.length>=10&&recs.every(r=>r.week_id&&r.source_app==='ready-set'&&r.practice_only&&r.grade_authority==='NONE_REFERENCE_PRACTICE_ONLY'),name+' week records tagged '+recs.length);
- check(/gloss-seed/.test(dec?.source_ref||'')&&moon?.gloss_source==='HANJA_8GEUP_PUBLIC_LIST_UNVERIFIED'&&!sun?.gloss_source&&/hanja/i.test(sun?.source_ref||''),name+' record sources '+JSON.stringify({dec:dec?.source_ref,moon:moon?.gloss_source,sun:sun?.source_ref}));
+ check(/gloss-seed/.test(dec?.source_ref||'')&&moon?.gloss_source==='HANJA_8GEUP_PUBLIC_LIST_CHECKED_20261126'&&!sun?.gloss_source&&/hanja/i.test(sun?.source_ref||''),name+' record sources '+JSON.stringify({dec:dec?.source_ref,moon:moon?.gloss_source,sun:sun?.source_ref,sunGloss:sun?.gloss_source}));
  await tap('#hanjaNextPart');
  const p2=await page.evaluate(()=>({label:document.querySelector('.hs-hanja-camplabel').textContent,count:document.querySelector('.learn-head b').textContent}));
  check(/^이번 주 구간 2\/2$/.test(p2.label)&&p2.count==='1/2',name+' week part 2 '+JSON.stringify(p2));

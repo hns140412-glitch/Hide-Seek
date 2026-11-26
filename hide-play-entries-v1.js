@@ -14,7 +14,7 @@ if(typeof renderHome==='function'){
    if(menu&&!menu.querySelector('[data-hs-play]')){
     const anchor=menu.querySelector('[data-hs-menu="words"]');
     const mk=(id,label)=>{const b=document.createElement('button');b.type='button';b.dataset.hsPlay=id;b.textContent=label;return b};
-    const quick=mk('quick','⏱️ 한 판 숨바꼭질'),fix=mk('fix','🛠️ 판정 고치기 (보호자)');
+    const quick=mk('quick','한 판 숨바꼭질'),fix=mk('fix','판정 고치기 (보호자)');
     menu.insertBefore(quick,anchor||null);
     const settings=menu.querySelector('[data-hs-menu="settings"]');menu.insertBefore(fix,settings||null);
     const closeMenu=()=>{menu.hidden=true;document.getElementById('hsMenuBtn')?.setAttribute('aria-expanded','false')};
@@ -34,8 +34,8 @@ if(typeof renderRecords==='function'){
    const host=document.querySelector('#view .hs-discovery-log')||document.getElementById('view');
    if(host&&!host.querySelector('.hs-play-entries')){
     host.insertAdjacentHTML('beforeend','<section class="hs-play-entries" aria-label="빠른 놀이와 보호자 도구">'+
-     '<button type="button" class="hs-play-entry" data-hs-play-rec="quick"><span aria-hidden="true">⏱️</span><span><b>한 판 숨바꼭질</b><small>학습지 단어로 짧게 한 판</small></span></button>'+
-     '<button type="button" class="hs-play-entry is-parent" data-hs-play-rec="fix"><span aria-hidden="true">🛠️</span><span><b>판정 고치기</b><small>보호자 전용 · 원래 기록은 그대로</small></span></button></section>');
+     '<button type="button" class="hs-play-entry" data-hs-play-rec="quick"><span aria-hidden="true"></span><span><b>한 판 숨바꼭질</b><small>학습지 단어로 짧게 한 판</small></span></button>'+
+     '<button type="button" class="hs-play-entry is-parent" data-hs-play-rec="fix"><span aria-hidden="true"></span><span><b>판정 고치기</b><small>보호자 전용 · 원래 기록은 그대로</small></span></button></section>');
     host.querySelector('[data-hs-play-rec="quick"]').onclick=()=>{viewStack=[];qs()?.open()};
     host.querySelector('[data-hs-play-rec="fix"]').onclick=()=>{viewStack=[];gc()?.open()};
    }

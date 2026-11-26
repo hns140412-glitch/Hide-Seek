@@ -152,7 +152,7 @@
       components:[{text:'北',meaning:'북쪽'},{text:'極',meaning:'끝·극점'}],
       families:[{anchor:'北',words:['북반구','북쪽']},{anchor:'極',words:['남극','극지방']}],
       conceptLinks:['남극','적도','위도'],
-      concept:{summary:'지구의 북쪽 끝에 가까운 극지방이다.',clues:['지구 북쪽 끝','극지방'],relations:['북극 ↔ 적도 ↔ 남극'],contrast:['남극은 지구의 남쪽 끝에 가까운 극지방이다.'],hierarchy:['지구','극지방','북극'],compare:['북극=북쪽 끝','남극=남쪽 끝','적도=가운데 기준선']},
+      concept:{summary:'지구의 북쪽 끝에 가까운 극지방이다.',clues:['지구 북쪽 끝','극지방'],relations:['북극 적도 남극'],contrast:['남극은 지구의 남쪽 끝에 가까운 극지방이다.'],hierarchy:['지구','극지방','북극'],compare:['북극=북쪽 끝','남극=남쪽 끝','적도=가운데 기준선']},
       example:'지구의 북쪽 끝에 가까운 지역을 북극이라고 한다.'
     },
     {
@@ -161,7 +161,7 @@
       components:[{text:'南',meaning:'남쪽'},{text:'極',meaning:'끝·극점'}],
       families:[{anchor:'南',words:['남반구','남쪽']},{anchor:'極',words:['북극','극지방']}],
       conceptLinks:['북극','적도','위도'],
-      concept:{summary:'지구의 남쪽 끝에 가까운 극지방이다.',clues:['지구 남쪽 끝','극지방'],relations:['북극 ↔ 적도 ↔ 남극'],contrast:['북극은 지구의 북쪽 끝에 가까운 극지방이다.'],hierarchy:['지구','극지방','남극'],compare:['남극=남쪽 끝','북극=북쪽 끝','적도=가운데 기준선']},
+      concept:{summary:'지구의 남쪽 끝에 가까운 극지방이다.',clues:['지구 남쪽 끝','극지방'],relations:['북극 적도 남극'],contrast:['북극은 지구의 북쪽 끝에 가까운 극지방이다.'],hierarchy:['지구','극지방','남극'],compare:['남극=남쪽 끝','북극=북쪽 끝','적도=가운데 기준선']},
       example:'지구의 남쪽 끝에 가까운 지역을 남극이라고 한다.'
     },
     {
@@ -360,7 +360,7 @@
   }
 
   function speakButton(card) {
-    return `<button class="btn secondary" id="termSpeak" type="button" data-speak="${safeEsc(card.reading || card.term)}">🔊 소리 듣기</button>`;
+    return `<button class="btn secondary" id="termSpeak" type="button" data-speak="${safeEsc(card.reading || card.term)}">소리 듣기</button>`;
   }
 
   function bindSpeak() {

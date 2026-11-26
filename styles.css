@@ -43,9 +43,9 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(62,126,87,.35);o
 @media(max-width:340px){.top-safe{grid-template-columns:44px 1fr 44px}.brand-copy small{display:none}.hero-actions{grid-template-columns:1fr}.primary-intake{grid-template-columns:1fr 72px}.guide-peek{width:72px}.choice-grid{grid-template-columns:1fr}.tile-board{grid-template-columns:1fr 1fr}.partner-copy span{font-size:10px}.voice-btn{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}.food-rain{display:none}}
 /* Hide & Seek immersive HOME (approved Mossfall background, live DOM controls) */
-body:has(.hs-home) .top-safe,body:has(.hs-home) #partnerBar,body:has(.hs-home) #bottomNav,body:has(.hs-home) #takyCrewSelectionLauncher{display:none!important}
+body:has(.hs-home) .top-safe,body:has(.hs-home) #partnerBar,body:has(.hs-home) #takyCrewSelectionLauncher{display:none!important}
 body:has(.hs-home) .view{padding:0!important;max-width:none!important;margin:0!important}
-.hs-home{position:fixed;inset:0;z-index:5;overflow:hidden;background:#3f6b3a url("./assets/world/hide_seek_forest_asset.png") center/cover no-repeat;color:#fffaf0;font-family:inherit}
+.hs-home{position:fixed;inset:0 0 calc(76px + var(--safe-bottom)) 0;z-index:5;overflow:hidden;background:#3f6b3a var(--trail-world-art, url("./assets/world/hide_seek_forest_asset.png")) center/cover no-repeat;color:#fffaf0;font-family:inherit}
 .hs-home:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,40,22,.28),transparent 22%,transparent 72%,rgba(16,40,22,.22));pointer-events:none}
 .hs-home-top{position:absolute;left:0;right:0;top:0;padding:calc(var(--safe-top,0px) + 12px) 14px 0;display:grid;grid-template-columns:46px 1fr 46px;align-items:start;gap:8px;z-index:2}
 .hs-menu-btn{width:44px;height:44px;border-radius:14px;border:2px solid rgba(255,244,214,.75);background:rgba(92,58,28,.72);display:grid;align-content:center;justify-items:center;gap:4px;box-shadow:0 4px 10px rgba(0,0,0,.25)}.hs-menu-btn i{display:block;width:20px;height:3px;border-radius:3px;background:#fff4d6}
@@ -221,7 +221,7 @@ body:has(.memory-event) #takyCrewSelectionLauncher{display:none!important}
 .hs-learning-forest-hero{
  position:relative;min-height:clamp(230px,36dvh,380px);
  background:linear-gradient(180deg,rgba(9,32,15,.32),rgba(9,40,21,.03) 70%,rgba(9,40,21,.2)),
- url("./assets/world/hide_seek_forest_asset.png") center 39%/cover no-repeat;
+ var(--trail-world-art, url("./assets/world/hide_seek_forest_asset.png")) center 39%/cover no-repeat;
  border-radius:24px 24px 0 0;overflow:hidden;
 }
 .hs-learning-hero-title{
@@ -258,7 +258,7 @@ body:has(.hs-pedagogy) #partnerBar{display:none!important}
 
 /* The six protected steps are one forest journey, not independent dashboard cards. */
 .hs-journey{position:relative;margin:0 auto 18px;max-width:720px;background:#f1f6e9;border-radius:24px;overflow:hidden;padding:0 0 16px}
-.hs-journey-scene{position:relative;min-height:220px;background:linear-gradient(180deg,rgba(17,48,24,.28),rgba(17,48,24,.05) 55%,rgba(23,62,25,.32)),url("./assets/world/hide_seek_forest_asset.png") center 37%/cover no-repeat}
+.hs-journey-scene{position:relative;min-height:220px;background:linear-gradient(180deg,rgba(17,48,24,.28),rgba(17,48,24,.05) 55%,rgba(23,62,25,.32)),var(--trail-world-art, url("./assets/world/hide_seek_forest_asset.png")) center 37%/cover no-repeat}
 .hs-journey-title{position:absolute;left:10px;right:10px;top:17px;text-align:center;color:#fff9e7;text-shadow:0 2px 7px rgba(0,0,0,.7)}
 .hs-journey-title span{font-size:12px;font-weight:800}
 .hs-journey-title h2{font-size:clamp(22px,5.7vw,31px);line-height:1.2;margin:7px 0 4px;font-weight:950}
@@ -313,7 +313,7 @@ body:has(.hs-first-story) #partnerBar,
 body:has(.hs-first-story) #takyCrewSelectionLauncher{display:none!important}
 body:has(.hs-first-story) .view{padding-bottom:calc(89px + var(--safe-bottom,0px))}
 .hs-first-story{max-width:680px;margin:0 auto;border-radius:23px;overflow:hidden;background:linear-gradient(165deg,#eef7e6 0%,#faf8e9 100%);box-shadow:0 8px 29px rgba(34,78,49,.14)}
-.hs-first-forest{position:relative;min-height:clamp(177px,27dvh,270px);padding:22px 18px 37px;text-align:center;color:#fffbe9;background:linear-gradient(180deg,rgba(11,37,22,.54),rgba(12,40,20,.06) 64%,rgba(9,39,23,.48)),url('./assets/world/hide_seek_forest_asset.png') center 41%/cover no-repeat;text-shadow:0 2px 9px rgba(0,0,0,.75)}
+.hs-first-forest{position:relative;min-height:clamp(177px,27dvh,270px);padding:22px 18px 37px;text-align:center;color:#fffbe9;background:linear-gradient(180deg,rgba(11,37,22,.54),rgba(12,40,20,.06) 64%,rgba(9,39,23,.48)),var(--trail-world-art, url('./assets/world/hide_seek_forest_asset.png')) center 41%/cover no-repeat;text-shadow:0 2px 9px rgba(0,0,0,.75)}
 .hs-first-eyebrow{display:block;font-size:12px;font-weight:950;letter-spacing:.02em}
 .hs-first-forest h2{font-size:clamp(21px,6.1vw,31px);font-weight:950;line-height:1.22;margin:8px 0}
 .hs-first-pager{display:block;font-size:12px;font-weight:800}
@@ -351,7 +351,7 @@ body:has(.hs-first-story) .view{padding-bottom:calc(89px + var(--safe-bottom,0px
 .hs-first-flip.is-revealed .hs-first-answer{color:#784018;opacity:1;font-weight:950;text-shadow:0 1px #fffaf1}
 body:has(.hs-first-story) .view{
  background:linear-gradient(180deg,rgba(248,253,239,.06) 0%,rgba(235,249,221,.18) 62%,rgba(213,231,197,.70)),
- url('./assets/world/hide_seek_forest_asset.png') center bottom/cover no-repeat;
+ var(--trail-world-art, url('./assets/world/hide_seek_forest_asset.png')) center bottom/cover no-repeat;
 }
 
 /* A field journal, not a rank / XP dashboard. Recent evidence + review actions. */
@@ -359,7 +359,7 @@ body:has(.hs-discovery-log) #partnerBar,
 body:has(.hs-discovery-log) #takyCrewSelectionLauncher{display:none!important}
 body:has(.hs-discovery-log) .view{padding-bottom:calc(90px + var(--safe-bottom,0px))}
 .hs-discovery-log{position:relative;max-width:680px;margin:0 auto;background:#f4f8e9;border-radius:21px;overflow:hidden;box-shadow:0 9px 28px rgba(36,64,34,.11)}
-.hs-discovery-cover{position:relative;min-height:190px;padding:23px 16px 40px;text-align:center;color:#fffdec;text-shadow:0 2px 8px #21492f;background:linear-gradient(180deg,rgba(17,52,29,.46),rgba(36,77,40,.08) 55%,rgba(32,64,35,.3)),url('./assets/world/hide_seek_forest_asset.png') center 50%/cover no-repeat}
+.hs-discovery-cover{position:relative;min-height:190px;padding:23px 16px 40px;text-align:center;color:#fffdec;text-shadow:0 2px 8px #21492f;background:linear-gradient(180deg,rgba(17,52,29,.46),rgba(36,77,40,.08) 55%,rgba(32,64,35,.3)),var(--trail-world-art, url('./assets/world/hide_seek_forest_asset.png')) center 50%/cover no-repeat}
 .hs-discovery-cover span{font-size:12px;font-weight:950;letter-spacing:.04em}
 .hs-discovery-cover h2{font-size:clamp(22px,6vw,32px);font-weight:950;line-height:1.23;margin:9px 0}
 .hs-discovery-cover p{font-size:11px;line-height:1.4;font-weight:820;margin:4px auto;max-width:90%}
@@ -529,3 +529,74 @@ body:has(#ocrRows) .view{padding-bottom:calc(93px + var(--safe-bottom,0px))}
  .hs-hanja-learning .hs-hanja-chars li{min-width:56px;padding:6px 4px}
  .hs-hanja-learning .hs-hanja-score{font-size:18px;margin:2px 0 8px}
 }
+
+/* B11 scoped access candidate: retain existing visual assets and navigation routes. */
+.nav-btn small{font-size:9px;line-height:1;letter-spacing:.02em;font-weight:700}
+.hs-mode-stack.hs-mode-stage .hs-mode-copy b{font-size:10px;line-height:1.12}
+
+/* B11 HOME/EXPLORE separation: proposal, no new artwork. */
+.hs-home-start{position:absolute;left:clamp(18px,5vw,48px);bottom:clamp(28px,7vh,72px);width:min(340px,calc(100% - 36px));padding:20px;color:#fff9e9;background:linear-gradient(155deg,rgba(29,56,32,.94),rgba(35,63,40,.87));border:1px solid rgba(255,245,209,.45);border-radius:22px;box-shadow:0 10px 30px #132e2359;z-index:2}
+.hs-home-eyebrow{font-size:12px;font-weight:700;color:#e5d6ae;letter-spacing:.04em;margin:0 0 6px}.hs-home-start h2{font-size:clamp(23px,6vw,29px);line-height:1.3;margin:0 0 8px}.hs-home-state{font-size:14px;line-height:1.5;margin:0 0 16px;overflow-wrap:anywhere}.hs-home-primary,.hs-home-secondary{display:block;width:100%;min-height:46px;font-size:15px;font-weight:800;border-radius:13px;cursor:pointer}.hs-home-primary{background:#f5dfb3;color:#3c2a1c;border:1px solid #e8c998;box-shadow:0 3px 0 #836139}.hs-home-secondary{margin-top:10px;color:#fff9e9;background:transparent;border:1px solid #e8dab6a8}
+
+/* B11 benchmark: legible context and existing targeted recovery. */
+.hs-home .hs-forest-crest{width:auto;min-width:122px;height:auto;min-height:48px;display:flex;align-items:center;gap:8px;padding:7px 12px;transform:none;border:2px solid #b99b68;border-radius:15px;font-size:23px;color:#2e4327}.hs-home .hs-forest-crest .hs-subject-label{filter:none;font-size:15px;font-weight:850;text-align:left;line-height:1.2}.hs-subject-label small{display:block;font-size:11px;font-weight:700;margin-top:2px}.hs-discovery-treasure #hsRecordRetry{margin-top:12px;min-height:46px}
+
+/* B11 common activity vocabulary: existing forest art, field notebook, distinct activities. */
+#app{--trail-ink:#f8edcf;--trail-dark:#294532;--trail-paper:#fff9e8;--trail-edge:#c8b78c;--trail-muted:#605c44}
+.top-safe{background:var(--trail-dark);color:var(--trail-ink);border-bottom:1px solid #8e8856;backdrop-filter:none}
+.top-safe .brand-copy b{font-size:15px;color:var(--trail-ink)}
+.top-safe .brand-copy small{font-size:10px;color:#e2d6b7}
+.top-safe .brand-mark{border-color:#e0c58a;color:#fff5d5;background:#405c3f}
+.top-safe .icon-btn{min-height:44px;color:var(--trail-ink);background:#3b563c;border-color:#89966f}
+.bottom-nav{background:#f8f3e3;border-top:1px solid #c9ba93;backdrop-filter:none}
+.bottom-nav .nav-btn{color:#4b6046;min-height:56px}
+.bottom-nav .nav-btn.active{color:#28472f;background:#dbe6ca;box-shadow:inset 0 0 0 1px #acbb90}
+.bottom-nav .nav-btn small{color:#526349;font-size:10px}
+.learning-shell[data-link-principle],.learning-shell[data-link-related],.learning-shell[data-link-mixed],.hs-hanja-learning{background:linear-gradient(160deg,#e5ebd5,#f6efd9);border:1px solid #c4c9a4;box-shadow:0 6px 20px #25472e18}
+.learning-shell[data-link-principle]>.card,.learning-shell[data-link-related]>.card,.learning-shell[data-link-mixed]>.card,.hs-hanja-learning>.card.word-card{background:var(--trail-paper);border:1px solid var(--trail-edge);box-shadow:0 3px 0 #c4bb9433}
+.learning-shell[data-link-principle] .learn-head,.learning-shell[data-link-related] .learn-head,.learning-shell[data-link-mixed] .learn-head,.hs-hanja-learning .hs-hanja-campbar{padding:10px 12px;color:var(--trail-ink);background:var(--trail-dark);border-radius:14px}
+.learning-shell[data-link-principle] .phase-chip,.learning-shell[data-link-related] .phase-chip,.learning-shell[data-link-mixed] .phase-chip{font-size:12px;background:#e8e4c8;color:#294532}
+.learning-shell[data-link-principle] .learn-head h2,.learning-shell[data-link-related] .learn-head h2,.learning-shell[data-link-mixed] .learn-head h2{font-size:clamp(19px,5vw,25px);margin:6px 0 2px}
+.learning-shell[data-link-mixed] .tile{min-height:48px;overflow-wrap:anywhere}
+.learning-shell[data-link-mixed] .tile.selected{outline:3px solid #8c6530;background:#f7e6be}
+.learning-shell[data-link-mixed] .tile.matched{opacity:.55;background:#dceacb}
+.hs-first-content,.hs-pedagogy .word-card,.hs-discovery-book{background:var(--trail-paper);border-color:var(--trail-edge)}
+.hs-first-instruction,.hs-first-feedback,.hs-discovery-caution{font-size:13px;line-height:1.5}
+.hs-first-actions .btn,.hs-pedagogy .btn-row .btn,.hs-hanja-learning button.btn{min-height:44px}
+.hs-pedagogy .hs-learning-forest-hero{min-height:clamp(146px,22dvh,230px)}
+.hs-pedagogy .hs-learning-hero-title .phase-chip{font-size:12px}
+.hs-pedagogy #hsRecallAnswer{min-height:48px}
+.hs-discovery-stats small{font-size:11px;line-height:1.4;color:#43583e}
+.hs-discovery-stats>div{border-color:#d6c9a5;background:#f6f1df}
+.hs-discovery-word{min-height:48px}
+#partnerBar{background:#faf4e2;border-color:#c6ba93}
+#partnerBar .partner-copy span{font-size:12px;line-height:1.35}
+#partnerBar .partner-copy b{font-size:12px}
+#partnerBar .voice-btn{min-width:44px;min-height:44px}
+
+/* B11 visual recheck: shared artwork binding and legible activity controls. */
+#app{--trail-world-art:url("./assets/world/HIDE_FOREST_CONCEPT_20261126.webp")}
+.hs-home{background-image:var(--trail-world-art)}
+.hs-home .hs-title-leaf h1{letter-spacing:.015em;text-shadow:0 2px 8px #142b1d}
+.hs-home-start{border-radius:18px;background:linear-gradient(155deg,rgba(30,55,31,.96),rgba(40,64,39,.94))}
+.learning-shell[data-link-mixed] .tile-board{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px}
+.learning-shell[data-link-mixed] .tile-board>div{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(48px,auto);gap:8px;min-width:0}
+.learning-shell[data-link-mixed] .tile-board .tile{width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.35}
+.hs-hanja-learning .hs-hanja-campbar{flex-wrap:wrap}
+.hs-hanja-learning .hs-hanja-camplabel{color:var(--trail-ink);font-size:14px;line-height:1.4;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.hs-hanja-learning .hs-hanja-campbar .hs-hanja-mapbtn{flex:0 0 auto}
+.hs-hanja-learning .hs-hanja-authority{font-size:12px;line-height:1.5;color:#475744}
+
+#hideCentralProfileStatus{position:relative;z-index:2;max-height:110px;overflow:auto}
+
+/* Text badges replace emoji icons (Taky 2026-11-26: no emoji pictures in child screens). */
+.hs-mode-icon,.hs-subject-icon,.hs-journey-marker{font-family:"Pretendard","Noto Sans KR","Noto Serif KR",serif;font-weight:900;color:#3c5a34;letter-spacing:-.02em}
+.hs-subject-icon{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 4px;border-radius:12px;background:#fff4d6;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15);font-size:17px!important;line-height:1}
+.hs-mode-icon{font-size:16px!important;color:#5b3d1e}
+.hs-journey-marker{font-size:15px}
+.hs-home .hs-forest-crest>span[aria-hidden="true"]:empty{display:none}
+
+/* Shared profile banner stays reachable on the forest HOME; a plain "connected" note is hidden there (the header shows name + grade). */
+body:has(.hs-home) #hideCentralProfileStatus{position:fixed;left:12px;right:12px;top:calc(var(--safe-top,0px) + 80px);z-index:7;max-width:440px;margin:0 auto;box-shadow:0 6px 18px rgba(20,45,28,.25)}
+body:has(.hs-home) #hideCentralProfileStatus[data-state="BOUND"]:not(:has(button)){display:none}
+body:has(.hs-home) #hideCentralProfileStatus{max-height:none;overflow:visible}

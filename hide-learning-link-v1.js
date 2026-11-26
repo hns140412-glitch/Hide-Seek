@@ -1,4 +1,4 @@
-/* Hide & Seek ↔ TAKY Learning Engine link (2026-11-14).
+/* Hide & Seek TAKY Learning Engine link (2026-11-14).
  * Logic owner: TAKY/MASTER/LEARNING_APP_FAMILY_MASTER (one learning history; apps capture/execute,
  * the central Learning Domain interprets). Hide REV_04 §16: vocabulary results isolated from shared
  * Learning History = FAIL.
@@ -160,7 +160,7 @@ function onCleared(){session=null;clearScope();renderLearner();renderSync()}
 function addMenuEntry(){
  const menu=document.getElementById('hsMenu');
  if(!menu||menu.querySelector('[data-hs-learn-link]'))return;
- const b=document.createElement('button');b.type='button';b.dataset.hsLearnLink='1';b.textContent='🔗 가족 학습 연결';
+ const b=document.createElement('button');b.type='button';b.dataset.hsLearnLink='1';b.textContent='가족 학습 연결';
  const settings=menu.querySelector('[data-hs-menu="settings"]');menu.insertBefore(b,settings||null);
  b.onclick=()=>{menu.hidden=true;document.getElementById('hsMenuBtn')?.setAttribute('aria-expanded','false');open()};
 }

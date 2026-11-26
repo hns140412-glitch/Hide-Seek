@@ -16,14 +16,16 @@ for(const c of seed.chars||[]){
 }
 // The seed lacks many basic characters (月, 山, 木 ...), which are exactly what a first 재능 한자 book has.
 // Add the public 8급 50-character list (한국어문회 8급 배정한자) where the seed has no entry. These 훈음 were
-// written from the public list, not copied from a verified file: marked separately so they can be checked.
+// written from the public list, not copied from a verified file. Checked 2026-11-26 against a public 50-char 8급 list
+// (all 50 match); 韓 and 金 keep their second 훈 (한국 / 성).
 const GEUP8='敎가르칠교 校학교교 九아홉구 國나라국 軍군사군 金쇠금 南남녘남 女계집녀 年해년 大큰대 東동녘동 六여섯륙 萬일만만 母어미모 木나무목 門문문 民백성민 白흰백 父아비부 北북녘북 四넉사 山메산 三석삼 生날생 西서녘서 先먼저선 小작을소 水물수 室집실 十열십 五다섯오 王임금왕 外바깥외 月달월 二두이 人사람인 一한일 日날일 長긴장 弟아우제 中가운데중 靑푸를청 寸마디촌 七일곱칠 土흙토 八여덟팔 學배울학 韓나라한 兄형형 火불화';
 const ALT={'六':['륙','육'],'女':['녀','여'],'年':['년','연'],'金':['금','김']};
+const ALT_MEANING={'韓':['나라','한국'],'金':['쇠','성']};
 let added=0;
 for(const t of GEUP8.split(' ')){
   const ch=t[0],rest=t.slice(1),reading=rest.slice(-1),meaning=rest.slice(0,-1);
   if(seen.has(ch))continue;seen.add(ch);added++;
-  items.push({char:ch,meaning,reading,meanings:[meaning],readings:ALT[ch]||[reading],sources:['HANJA_8GEUP_PUBLIC_LIST_UNVERIFIED']});
+  items.push({char:ch,meaning,reading,meanings:ALT_MEANING[ch]||[meaning],readings:ALT[ch]||[reading],sources:['HANJA_8GEUP_PUBLIC_LIST_CHECKED_20261126']});
 }
 if(added&&GEUP8.split(' ').length!==50)throw Error('8급 list must have 50 entries');
 const out={

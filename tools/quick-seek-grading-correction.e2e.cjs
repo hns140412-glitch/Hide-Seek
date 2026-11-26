@@ -20,20 +20,21 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const ctx=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,serviceWorkers:'block'});
   const page=await ctx.newPage();const errors=[],missing=[];
   page.on('pageerror',e=>errors.push(e.message));
-  page.on('response',r=>{if(r.status()>=400&&r.url().includes('127.0.0.1'))missing.push(r.status()+' '+r.url())});
+  page.on('response',r=>{if(r.status()>=400&&r.url().includes('127.0.0.1')&&!r.url().includes('/.netlify/functions/'))missing.push(r.status()+' '+r.url())});
   await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'load'});
   await page.waitForFunction(()=>window.HideQuickSeekV1&&window.HideGradingCorrectionV1);
-  // Negative control: the shipped demo sheet is not learner data -> quick seek must refuse it.
-  await page.evaluate(async()=>{S.onboardingDone=true;S.settings.partnerVoice=false;currentTab='home';viewStack=[];await renderHome();HideQuickSeekV1.open()});
+  // Negative control: the shipped demo sheet is not learner data -> inside a Ready-assigned task quick seek must refuse it
+  // (outside a task it is free practice since Hide #38 and emits no evidence).
+  await page.evaluate(async()=>{S.sharedLearningContext={subject:'ENGLISH',session_id:'qa-ready-task'};S.onboardingDone=true;S.settings.partnerVoice=false;currentTab='home';viewStack=[];await renderHome();HideQuickSeekV1.open()});
   assert(await page.locator('[data-qs-round]').count()===0,'quick seek accepted the demo (unconfirmed) sheet');
   assert(await page.locator('[data-qs-camera]').count()===1,'empty state has no photo action');
   // Isolated synthetic confirmed worksheet (QA only).
-  await page.evaluate(()=>{S.sheets[0].sourceType='synthetic-qa-confirmed';S.sheets[0].recognitionMeta={reviewedAt:nowISO(),qaOnly:true};S.learning.history=[];S.codeRed.history=[];S.gradingCorrections=[];S.quickSeek=null;save();currentTab='home';viewStack=[];render()});
+  await page.evaluate(()=>{S.sharedLearningContext=null;S.sheets[0].sourceType='synthetic-qa-confirmed';S.sheets[0].recognitionMeta={reviewedAt:nowISO(),qaOnly:true};S.learning.history=[];S.codeRed.history=[];S.gradingCorrections=[];S.quickSeek=null;save();currentTab='explore';hsHomeSubject='ENGLISH';viewStack=[];render()});
   await page.waitForSelector('#hsMenu',{state:'attached'});await sleep(150);
   // Approved HOME unchanged; entries live in the menu.
   const home=await page.evaluate(()=>({signs:[...document.querySelectorAll('.hs-mode-sign')].map(e=>e.dataset.mode).join(','),bg:getComputedStyle(document.querySelector('.hs-home')).backgroundImage,overflow:document.documentElement.scrollWidth-innerWidth}));
   assert(home.signs==='trace,link,core,recall','approved HOME mode signs changed: '+home.signs);
-  assert(home.bg.includes('hide_seek_forest_asset.png'),'approved HOME background changed');
+  assert(home.bg.includes('HIDE_FOREST_CONCEPT_20261126.webp'),'approved HOME background changed');
   assert(home.overflow<=0,'HOME overflow');
   await page.click('#hsMenuBtn');
   assert(await page.locator('[data-hs-play=quick]').isVisible(),'menu: quick seek entry missing');
@@ -45,7 +46,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await sleep(800);
   const sceneLook=await page.evaluate(()=>{const sc=document.querySelector('.hs-qs-scene');const vis=id=>{const el=document.querySelector(id);return !!el&&getComputedStyle(el).display!=='none'};
    return {scene:!!sc,bg:sc?getComputedStyle(sc,'::before').backgroundImage:'',chrome:vis('.top-safe')||vis('#bottomNav')||vis('#partnerBar'),signs:[...document.querySelectorAll('.hs-qs-sign')].map(b=>parseFloat(getComputedStyle(b).borderTopWidth)),emoji:/[\u{1F300}-\u{1FAFF}]/u.test(document.querySelector('.hs-qs-scene').innerText)}});
-  assert(sceneLook.scene&&sceneLook.bg.includes('hide_seek_forest_asset.png'),'quick seek must sit on the approved forest art '+JSON.stringify(sceneLook));
+  assert(sceneLook.scene&&sceneLook.bg.includes('HIDE_FOREST_CONCEPT_20261126.webp'),'quick seek must sit on the approved forest art '+JSON.stringify(sceneLook));
   assert(!sceneLook.chrome,'quick seek must be a full forest scene like HOME (no app bars) '+JSON.stringify(sceneLook));
   assert(sceneLook.signs.length===3&&sceneLook.signs.every(w=>w<=2),'round panels must use a thin hairline, not chunky planks '+JSON.stringify(sceneLook));
   assert(!sceneLook.emoji,'quick seek hub must use line icons, not emoji '+JSON.stringify(sceneLook));

@@ -18,7 +18,7 @@ const assert=(ok,msg)=>{if(!ok)fails.push(msg)};
      const page=await context.newPage();
      const errors=[];page.on('pageerror',e=>errors.push(e.message));
      await page.goto('http://127.0.0.1:'+port+'/index.html'+query,{waitUntil:'load'});
-     await page.evaluate(()=>{S.onboardingDone=true;S.settings.partnerVoice=false;currentTab='home';render()});
+     await page.evaluate(()=>{S.onboardingDone=true;S.settings.partnerVoice=false;currentTab='explore';render()});
      await page.waitForSelector('.hs-mode-sign');
      return {page,context,errors};
    };
@@ -39,13 +39,13 @@ const assert=(ok,msg)=>{if(!ok)fails.push(msg)};
    const exposed=await pg.evaluate(()=>HideTermDecoderV1.snapshot().evidence.at(-1));
    assert(exposed?.result==='EXPOSED'&&exposed.subject==='SCIENCE'&&exposed.mode==='TRACE','TRACE evidence not correctly attributed');
    for(const [mode,expected] of [['link','.term-decoder-shell .phase-chip'],['core','[data-core-index]'],['recall','[data-recall-index]']]){
-     await pg.evaluate(()=>{currentTab='home';render()});
+     await pg.evaluate(()=>{currentTab='explore';render()});
      await pg.click('[data-mode='+mode+']');
      await pg.waitForSelector(expected,{timeout:30000});
      const actual=await pg.locator('.term-decoder-shell .phase-chip').first().textContent();
      assert(actual.trim()===mode.toUpperCase(),'SCIENCE '+mode+' opened wrong mode '+actual);
    }
-   await pg.evaluate(()=>{currentTab='home';render()});
+   await pg.evaluate(()=>{currentTab='explore';render()});
    await pg.click('#hsBackSubjects');
    await pg.click('[data-hs-subject=KOREAN]');
    await pg.click('[data-mode=core]');
@@ -54,7 +54,7 @@ const assert=(ok,msg)=>{if(!ok)fails.push(msg)};
    assert(korean.subject==='KOREAN'&&korean.projection==='KOREAN'&&korean.cards>0&&korean.foreign===0,'KOREAN projection contaminated '+JSON.stringify(korean));
    const otherSubjects={};
    for(const [subject,mode,selector] of [['SOCIAL','link','.term-decoder-shell'],['MATH','recall','[data-recall-index]']]){
-     await pg.evaluate(()=>{currentTab='home';render()});
+     await pg.evaluate(()=>{currentTab='explore';render()});
      await pg.click('#hsBackSubjects');
      await pg.click('[data-hs-subject='+subject+']');
      await pg.click('[data-mode='+mode+']');
@@ -63,7 +63,7 @@ const assert=(ok,msg)=>{if(!ok)fails.push(msg)};
      otherSubjects[subject]=snap;
      assert(snap.subject===subject&&snap.projection===subject&&snap.count>0&&snap.foreign===0,subject+' route contaminated '+JSON.stringify(snap));
    }
-   await pg.evaluate(()=>{currentTab='home';render()});
+   await pg.evaluate(()=>{currentTab='explore';render()});
    await pg.click('#hsBackSubjects');
    await pg.click('[data-hs-subject=HANJA]');
    await pg.click('[data-mode=core]');

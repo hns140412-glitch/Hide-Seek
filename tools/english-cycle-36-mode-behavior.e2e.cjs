@@ -21,7 +21,7 @@ const fails=[];const assert=(v,s)=>{if(!v)fails.push(s)};
    S.sheets=[make('latest','2026-10-16'),make('second','2026-10-14'),make('third','2026-10-12')];S.activeSheetId='synthetic-week-latest';
    S.onboardingDone=true;S.settings.partnerVoice=false;
    const a=HideEnglishCycleV1.enable();
-   currentTab='home';render();
+   currentTab='explore';render();
    return {state:a.state,count:validWords().length,mastery:sheet().caseMastery};
   });
   assert(setup.state==='ENABLED'&&setup.count===36,'36-sheet setup '+JSON.stringify(setup));

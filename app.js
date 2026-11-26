@@ -5,7 +5,10 @@ const RELEASE=globalThis.HideSeekReleaseDescriptor;
 if(!globalThis.TakyReleaseContract?.validateDescriptor?.(RELEASE)?.ok)throw new Error('INVALID_HIDE_RELEASE_DESCRIPTOR');
 const APP_REV=RELEASE.app_version;
 const SCHEMA_VERSION=RELEASE.data_schema_version;
-const STORAGE_KEY="hide_seek_state";
+const BASE_STORAGE_KEY="hide_seek_state";
+const SCOPED_PROFILE_MARKER="hide_seek_member_scope_ever_bound_v1";
+const GUEST_STORAGE_KEY="hide_seek_state_guest_v1";
+let STORAGE_KEY=(localStorage.getItem(SCOPED_PROFILE_MARKER)||new URLSearchParams(location.search).has("child_id"))?GUEST_STORAGE_KEY:BASE_STORAGE_KEY;
 const SESSION_API_KEY="hide_seek_runtime_api_key";
 const ASSET_DB_NAME="hide-seek-assets";
 const DEFAULT_WORDS=[
@@ -68,7 +71,7 @@ function discoverCompatibleLegacyState(){
  try{
   for(let i=0;i<localStorage.length;i++){
    const key=localStorage.key(i);
-   if(!key||key===STORAGE_KEY)continue;
+   if(!key||key===STORAGE_KEY||key===BASE_STORAGE_KEY||key===GUEST_STORAGE_KEY||key===SCOPED_PROFILE_MARKER||key.startsWith("hide_seek_state_member_v1:"))continue;
    // Several earlier builds may have left state; keep the newest schema, not whichever key comes first.
    try{const parsed=JSON.parse(localStorage.getItem(key));if(isCompatibleLegacyState(parsed)&&(!best||Number(parsed.schemaVersion||0)>Number(best.schemaVersion||0)))best=parsed}catch{}
   }
@@ -79,7 +82,7 @@ function load(){
  try{
   const current=localStorage.getItem(STORAGE_KEY);
   if(current)return migrate(JSON.parse(current));
-  const legacy=discoverCompatibleLegacyState();
+  const legacy=STORAGE_KEY===BASE_STORAGE_KEY?discoverCompatibleLegacyState():null;
   if(legacy){
    const migrated=migrate(legacy);
    localStorage.setItem(STORAGE_KEY,JSON.stringify(migrated));
@@ -148,7 +151,7 @@ function renderOnboarding(){
  if(step===0)$("#view").innerHTML=`<section class="onboard"><div class="onboard-head">${dots}<h1>탐험가, 반가워!</h1><p>먼저 네 이름부터 정해 볼까?</p></div><section class="card tint-leaf"><label>사용자 이름</label><input id="profileName" class="input" maxlength="20" value="${esc(S.profile.displayName)}" placeholder="이름을 입력해 주세요"><div class="section-title"><h2>빠른 선택</h2><span>언제든 변경 가능</span></div><div class="name-chip-row">${["지우","서윤","도윤","예준"].map(n=>`<button class="name-chip" data-profile-name="${n}" type="button">${n}</button>`).join("")}</div><div class="hs-profile-grade"><label for="profileGrade">학교 학년 (선택)</label><select id="profileGrade" class="input"><option value="">나중에 설정</option><option value="preschool">취학 전</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${Number(S.profile.school_grade)===n?"selected":""}>초등 ${n}학년</option>`).join("")}</select><small>국어·사회·과학·수학은 학년에 맞는 단어로 탐험해요.</small></div><div class="btn-row" style="margin-top:16px"><button class="btn secondary" data-skip-all type="button">나중에 하기</button><button class="btn primary" id="nextProfileName" type="button">다음</button></div></section></section>`;
  if(step===1)$("#view").innerHTML=`<section class="onboard"><div class="onboard-head">${dots}<h1>내 탐험가 프로필</h1><p>사진은 선택 사항이야. 원본은 장기 저장하지 않아.</p></div><section class="card tint-sky"><div class="photo-preview" id="photoPreview"><span>사진 선택</span></div><div class="btn-row"><button class="btn secondary" id="profileCameraBtn" type="button">사진 찍기</button><button class="btn secondary" id="profileLibraryBtn" type="button">앨범에서 선택</button></div><p style="margin-top:11px">고른 사진은 이 기기 안에서만 그림처럼 바꿔서 보관해.</p><div class="btn-row" style="margin-top:16px"><button class="btn secondary" data-next="2" type="button">나중에 하기</button><button class="btn primary" id="confirmAvatar" type="button">계속</button></div></section></section>`;
  if(step===2)$("#view").innerHTML=`<section class="onboard"><div class="onboard-head">${dots}<h1>함께 갈 탐험대원</h1><p>누구와 가도 탐험은 똑같아. 마음 가는 친구를 골라 봐.</p></div><div class="guide-grid">${GUIDE_OPTIONS.map(g=>`<button class="guide-card ${selectedGuide===g.id?"selected":""}" data-guide="${g.id}" type="button"><img src="${g.img}" alt=""><b>${g.label}</b><small>${g.tone}</small></button>`).join("")}</div><div class="btn-row" style="margin-top:16px"><button class="btn secondary" data-next="3" type="button">나중에 정하기</button><button class="btn primary" data-next="3" type="button">같이 갈래?</button></div></section>`;
- if(step===3)$("#view").innerHTML=`<section class="onboard"><div class="onboard-head">${dots}<h1>이름을 지어줄까?</h1><p>추천받거나 직접 입력할 수 있어.</p></div><section class="card"><div class="partner-mini"><img src="${guideAsset("smile")}" alt=""><div><b>${guideOption(selectedGuide).label}</b><p>그대로 불러도 되고, 새 이름을 지어 줘도 돼.</p></div></div><div class="section-title"><h2>이름 추천</h2><button class="btn secondary" id="rerollNames" type="button">다시 추천</button></div><div class="name-chip-row">${shuffle(NAME_BANK).slice(0,5).map(n=>`<button class="name-chip ${selectedGuideName===n?"selected":""}" data-guide-name="${n}" type="button">${n}</button>`).join("")}</div><div class="section-title"><h2>직접 입력</h2></div><input id="guideNameInput" class="input" maxlength="16" value="${esc(selectedGuideName)}" placeholder="길잡이 이름"><div class="btn-row" style="margin-top:16px"><button class="btn secondary" id="finishNoGuideName" type="button">나중에 정하기</button><button class="btn primary" id="finishOnboarding" type="button">동행 시작</button></div></section></section>`;
+ if(step===3)$("#view").innerHTML=`<section class="onboard"><div class="onboard-head">${dots}<h1>이름을 지어줄까?</h1><p>추천받거나 직접 입력할 수 있어.</p></div><section class="card"><div class="partner-mini"><img src="${guideAsset("smile")}" alt=""><div><b>${guideOption(selectedGuide).label}</b><p>그대로 불러도 되고, 새 이름을 지어 줘도 돼.</p></div></div><div class="section-title"><h2>이름 추천</h2><button class="btn secondary" id="rerollNames" type="button">다시 추천</button></div><div class="name-chip-row">${shuffle(NAME_BANK).slice(0,5).map(n=>`<button class="name-chip ${selectedGuideName===n?"selected":""}" data-guide-name="${n}" type="button">${n}</button>`).join("")}</div><div class="section-title"><h2>직접 입력</h2></div><input id="guideNameInput" class="input" maxlength="16" value="${esc(selectedGuideName)}" placeholder="동행 탐험대원 이름"><div class="btn-row" style="margin-top:16px"><button class="btn secondary" id="finishNoGuideName" type="button">나중에 정하기</button><button class="btn primary" id="finishOnboarding" type="button">동행 시작</button></div></section></section>`;
  bindOnboarding();updateChrome()
 }
 function bindOnboarding(){
@@ -163,14 +166,14 @@ function bindOnboarding(){
 }
 async function profilePicked(file){if(!file||!file.type.startsWith('image/'))return toast('이미지 파일을 선택해 주세요.');selectedProfileFile=file;const blob=await stylizePhoto(file),url=URL.createObjectURL(blob),box=$('#photoPreview');if(box)box.innerHTML=`<img src="${url}" alt="프로필 미리보기">`}
 function finishOnboard(name=selectedGuideName){S.guide.id=guideOption(selectedGuide).id;S.guide.name=name||guideOption(selectedGuide).label;S.guide.style=guideOption(selectedGuide).style;S.onboardingDone=true;S.onboardingStep=4;S.profile.createdAt=S.profile.createdAt||nowISO();save();currentTab='home';viewStack=[];render();setPartner(`${S.profile.displayName||'탐험가'}, 숲속에 숨은 단어를 찾아볼까?`,'smile')}
-const HS_MODES=[{id:'trace',en:'TRACE',ko:'처음 찾기',sub:'듣고 뜻 발견하기',icon:'🔍'},{id:'link',en:'LINK',ko:'연결의 길',sub:'단어와 뜻 잇기',icon:'🔗'},{id:'core',en:'CORE',ko:'글자 조각',sub:'철자 맞추기',icon:'🧩'},{id:'recall',en:'RECALL',ko:'숨은 단어',sub:'회상하기',icon:'📖'}];
+const HS_MODES=[{id:'trace',en:'TRACE',ko:'처음 찾기',sub:'듣고 뜻 발견하기',icon:'1'},{id:'link',en:'LINK',ko:'연결의 길',sub:'단어와 뜻 잇기',icon:'2'},{id:'core',en:'CORE',ko:'글자 조각',sub:'철자 맞추기',icon:'3'},{id:'recall',en:'RECALL',ko:'숨은 단어',sub:'회상하기',icon:'4'}];
 const HS_SUBJECTS=Object.freeze([
- {id:'ENGLISH',label:'영어',icon:'🔤',sub:'소리·뜻·철자'},
- {id:'KOREAN',label:'국어',icon:'📖',sub:'어휘·문해력'},
- {id:'HANJA',label:'한자',icon:'🀄',sub:'훈음·뜻조각'},
- {id:'SOCIAL',label:'사회',icon:'🌏',sub:'개념·관계'},
- {id:'SCIENCE',label:'과학',icon:'🔬',sub:'현상·원리'},
- {id:'MATH',label:'수학',icon:'📐',sub:'용어·개념'}
+ {id:'ENGLISH',label:'영어',icon:'Aa',sub:'소리·뜻·철자'},
+ {id:'KOREAN',label:'국어',icon:'가',sub:'어휘·문해력'},
+ {id:'HANJA',label:'한자',icon:'字',sub:'훈음·뜻조각'},
+ {id:'SOCIAL',label:'사회',icon:'社',sub:'개념·관계'},
+ {id:'SCIENCE',label:'과학',icon:'科',sub:'현상·원리'},
+ {id:'MATH',label:'수학',icon:'+−',sub:'용어·개념'}
 ]);
 let hsHomeSubject=hsAssignedSubject()||'ENGLISH';
 let hsHomeNotice='';
@@ -189,10 +192,14 @@ async function renderHome(){
  const subject=HS_SUBJECTS.find(x=>x.id===hsHomeSubject);
  const assigned=HS_SUBJECTS.find(x=>x.id===hsAssignedSubject());
  const isModes=!!subject;
+ const isHome=currentTab==='home';
+ const homeSubject=assigned||subject;
+ const confirmedEnglish=homeSubject?.id==='ENGLISH'&&sheet()?.sourceType!=='sample'&&!!sheet()?.recognitionMeta?.reviewedAt&&validWords().length>0;
+ const needsWords=homeSubject?.id==='ENGLISH'&&!confirmedEnglish;
  const englishQuick=false; // old unapproved shortcut remains disabled
  const signItems=isModes?HS_MODES.map(m=>
    '<button class="hs-mode-sign" data-mode="'+m.id+'" type="button"><span class="hs-mode-icon" aria-hidden="true">'+m.icon+
-   '</span><span class="hs-mode-copy"><span>'+m.ko+'</span><small>'+m.sub+'</small></span></button>'
+   '</span><span class="hs-mode-copy"><span>'+m.ko+'</span><b>'+m.en+'</b><small>'+m.sub+'</small></span></button>'
  ).join(''):HS_SUBJECTS.map(s=>
    '<button class="hs-subject-sign" data-hs-subject="'+s.id+'" type="button" aria-label="'+s.label+' 과목 선택"><span class="hs-subject-icon" aria-hidden="true">'+s.icon+
    '</span><b>'+s.label+'</b><small>'+s.sub+'</small></button>'
@@ -200,21 +207,23 @@ async function renderHome(){
  const hint=isModes?(subject.id==='HANJA'?'한자 훈음 참고 학습 · 학년별 공식 성취 평가와 구분':subject.label+' 단어 탐험')
   :(assigned?'Ready 지정 과목: '+assigned.label+' · 지정 과목을 먼저 선택하세요.':'과목을 선택한 뒤 학습 방법을 정해요.');
  const name=esc(S.profile.displayName||'탐험가');
+ const homePanel='<section class="hs-home-start" aria-label="오늘의 탐험"><p class="hs-home-eyebrow">'+(assigned?'Ready &amp; Set 지정 과목':'오늘의 탐험')+'</p><h2>'+esc(homeSubject?homeSubject.label+' 단어 탐험':'어떤 과목을 탐험할까?')+'</h2><p class="hs-home-state">'+(needsWords?'확인된 단어 자료가 필요해요.':confirmedEnglish?'학습 단어 '+validWords().length+'개 · '+esc(sheet()?.title||'확인된 자료'):homeSubject?'학습 방법을 골라 단서를 찾아요.':'과목과 학습 방법을 선택해요.')+'</p><button id="hsHomeStart" type="button" class="hs-home-primary">'+(needsWords?'단어 자료 확인':'탐험 시작')+'</button>'+(!assigned?'<button id="hsHomeSubjects" type="button" class="hs-home-secondary">과목 선택</button>':'')+'</section>';
  $('#view').innerHTML=
    '<section class="hs-home" aria-label="Hide & Seek 홈"><div class="hs-home-top">'+
      '<button class="hs-menu-btn" id="hsMenuBtn" type="button" aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded="false"><i></i><i></i><i></i></button>'+
-     '<div class="hs-title-leaf"><h1>Hide &amp; Seek</h1><small>숲과 폭포의 단서를 찾아요</small></div>'+
+     '<div class="hs-title-leaf"><h1>Hide &amp; Seek</h1><small>'+esc(S.profile.centralProfileSource==='TAKY_CONFIRMED_MEMBER'?(S.profile.displayName+' · '+(S.profile.centralSchoolStage==='PRESCHOOL'?'미취학':/^E[1-6]$/.test(S.profile.centralSchoolStage)?'초등 '+S.profile.centralSchoolStage.slice(1)+'학년':/^M[1-3]$/.test(S.profile.centralSchoolStage)?'중등 '+S.profile.centralSchoolStage.slice(1)+'학년':S.profile.centralSchoolStage)):'숲길의 단서를 찾아요')+'</small></div>'+
      '<div class="hs-avatar" aria-label="'+name+'">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':'<span>'+esc((S.profile.displayName||'나').slice(0,1))+'</span>')+'</div>'+
    '</div>'+
-   (isModes?'<button class="hs-back-subject hs-forest-crest" id="hsBackSubjects" type="button" aria-label="'+esc(subject.label)+' 학습 중 · 과목 바꾸기"><span aria-hidden="true">🍃</span></button>':'')+
-   '<nav class="hs-mode-stack '+(isModes?'hs-mode-stage':'hs-subject-stage')+'" aria-label="'+(isModes?'학습 모드':'6과목 탐험')+'">'+signItems+'</nav>'+
-   '<p id="hsSubjectContext" class="hs-subject-context">'+esc(hint)+'</p>'+
+   (isHome?homePanel:'')+
+   (!isHome&&isModes?'<button class="hs-back-subject hs-forest-crest" id="hsBackSubjects" type="button" aria-label="'+esc(subject.label)+' 학습 중 · 과목 바꾸기"><span aria-hidden="true"></span><span class="hs-subject-label">'+esc(subject.label)+'<small>과목 바꾸기</small></span></button>':'')+
+   (isHome?'':'<nav class="hs-mode-stack '+(isModes?'hs-mode-stage':'hs-subject-stage')+'" aria-label="'+(isModes?'학습 모드':'6과목 탐험')+'">'+signItems+'</nav>')+
+   (isHome?'':'<p id="hsSubjectContext" class="hs-subject-context">'+esc(hint)+'</p>')+
    '<p id="hsHomeNotice" class="hs-home-notice" '+(hsHomeNotice?'':'hidden')+' role="status" aria-live="polite">'+esc(hsHomeNotice)+'</p>'+
    '<div class="hs-menu" id="hsMenu" role="dialog" aria-modal="false" aria-label="메뉴" hidden><b class="hs-menu-head">'+name+' · '+esc(S.guide.name||guideOption(S.guide.id).label)+'</b>'+
-   '<button type="button" data-hs-menu="camera">📷 사진 찍어 단어 만들기</button><button type="button" data-hs-menu="library">🖼️ 사진 보관함에서 고르기</button>'+
-   '<button type="button" data-hs-menu="sheets">📄 시험지 보기</button><button type="button" data-hs-menu="cycle">🔁 영어 신규 12 + 복습 24</button><button type="button" data-hs-menu="study">🗺️ 전체 탐험 단계</button>'+
-   '<button type="button" data-hs-menu="words">📚 단어장</button><button type="button" data-hs-menu="records">🏅 기록</button>'+
-   '<button type="button" data-hs-menu="crew">🧭 탐험대원 목소리 듣기</button><button type="button" data-hs-menu="settings">⚙️ 설정</button><button type="button" data-hs-menu="close">닫기</button></div></section>';
+   '<button type="button" data-hs-menu="camera">사진 찍어 단어 만들기</button><button type="button" data-hs-menu="library">사진 보관함에서 고르기</button>'+
+   '<button type="button" data-hs-menu="sheets">시험지 보기</button><button type="button" data-hs-menu="cycle">영어 신규 12 + 복습 24</button><button type="button" data-hs-menu="study">전체 탐험 단계</button>'+
+   '<button type="button" data-hs-menu="words">단어장</button><button type="button" data-hs-menu="records">기록</button>'+
+   '<button type="button" data-hs-menu="crew">탐험대원 목소리 듣기</button><button type="button" data-hs-menu="settings">설정</button><button type="button" data-hs-menu="close">닫기</button></div></section>';
  const menu=$('#hsMenu'),menuBtn=$('#hsMenuBtn');
  const setMenu=open=>{menu.hidden=!open;menuBtn.setAttribute('aria-expanded',String(open));if(open)menu.querySelector('button')?.focus()};
  menuBtn.onclick=()=>setMenu(menu.hidden);
@@ -229,6 +238,8 @@ async function renderHome(){
    if(t==='close')return menuBtn.focus();
    currentTab=t==='study'?'explore':t;viewStack=[];render();
  });
+ $('#hsHomeStart')?.addEventListener('click',()=>{viewStack=[];hsHomeNotice='';if(needsWords){currentTab='sheets';render();return}hsHomeSubject=homeSubject?.id||null;currentTab='explore';render()});
+ $('#hsHomeSubjects')?.addEventListener('click',()=>{hsHomeSubject=null;hsHomeNotice='';currentTab='explore';viewStack=[];render()});
  $$('[data-hs-subject]').forEach(b=>b.onclick=()=>{
    hsHomeSubject=b.dataset.hsSubject;hsHomeNotice='';renderHome();
  });
@@ -241,6 +252,10 @@ async function startHomeMode(mode){
  const subject=hsHomeSubject;
  if(!HS_MODES.some(x=>x.en===key))return hsShowNotice('알 수 없는 학습 방법이에요.');
  if(!subject)return hsShowNotice('먼저 영어·국어·한자·사회·과학·수학 중 과목을 선택해 주세요.');
+ const verified=window.HideMemberProfileConsumerV1?.status?.();
+ const profilePending=!!verified&&verified.state!=='BOUND'&&!!verified.scoped;
+ if(profilePending&&verified.state==='CHOICE_REQUIRED')return hsShowNotice('위쪽에서 학습할 아이를 먼저 골라 주세요.');
+ if(profilePending&&subject!=='ENGLISH'&&subject!=='HANJA')return hsShowNotice('Ready & Set에서 학년이 확인되면 이 과목을 열 수 있어요. 영어와 한자는 지금 바로 할 수 있어요.');
  const readySubject=hsAssignedSubject();
  const ctx=S.sharedLearningContext||{};
  if(readySubject&&readySubject!==subject&&(ctx.session_id||new URLSearchParams(location.search).has('session_id')))
@@ -260,13 +275,13 @@ async function startHomeMode(mode){
  if(!loader||!decoder||decoder.state!=='BOUND'||typeof loader.projectSubject!=='function'||typeof decoder.selectSubject!=='function')
    return hsShowNotice('교과별 학습 연결이 준비되지 않았습니다. 다른 과목 학습으로 대체하지 않습니다.');
  const incoming=loader.context?.()||{};
- const resolvedContext={...incoming,school_grade:incoming.school_grade||S.profile?.school_grade||ctx.school_grade||'',school_stage:incoming.school_stage||ctx.school_stage||'',age:incoming.age||S.profile?.age||ctx.age||''};
+ const resolvedContext=verified?.scoped?incoming:{...incoming,school_grade:incoming.school_grade||S.profile?.school_grade||ctx.school_grade||'',school_stage:incoming.school_stage||ctx.school_stage||'',age:incoming.age||S.profile?.age||ctx.age||''};
  const grade=loader.resolveGradeContext(resolvedContext);
  if(grade.state!=='RESOLVED')
    return hsShowNotice('학년 확인이 필요합니다. 학년을 임의로 정하지 않고 과목 추천·평가를 보류합니다.');
  hsShowNotice('기존 '+HS_SUBJECTS.find(x=>x.id===subject).label+' 학년별 학습 자료를 확인하고 있습니다.');
  const bound=await loader.projectSubject(subject,resolvedContext);
- if(hsHomeSubject!==subject)return;
+ if(hsHomeSubject!==subject||JSON.stringify(verified)!==JSON.stringify(window.HideMemberProfileConsumerV1?.status?.()))return;
  if(bound.state!=='BOUND')
    return hsShowNotice('해당 학년의 '+HS_SUBJECTS.find(x=>x.id===subject).label+' 학습 자료가 확인되지 않았습니다. 다른 과목을 대신 사용하지 않습니다. ('+bound.state+')');
  const selected=decoder.selectSubject(subject);
@@ -292,7 +307,7 @@ function renderCore(){
  setPartner('뜻을 먼저 읽고, 네모 칸 수로 글자 모양을 추리해 봐.','focus')
 }
 function renderSheets(){
- $('#view').innerHTML=`<div class="section-title"><h2>시험지 · 단어 목록</h2></div><section class="primary-intake"><div><h2>새 시험지 만들기</h2><p>사진 결과는 바로 저장하지 않고 확인 화면을 반드시 거칩니다.</p><div class="btn-row" style="margin-top:10px"><button class="btn primary" id="cameraSheet" type="button">카메라로 찍기</button><button class="btn secondary" id="librarySheet" type="button">사진 보관함</button><button class="btn secondary" id="manualSheet" type="button">✍️ 직접 입력</button></div></div><img class="intake-illustration" src="${guideAsset('focus')}" alt=""></section><div class="section-title"><h2>보관한 시험지</h2><span>${S.sheets.length}개</span></div>${S.sheets.map(sh=>`<section class="card" style="margin-bottom:8px"><div class="hero-kicker"><span>${stateLabel(sh.status)}</span><span>${(sh.items||[]).filter(w=>!w.needsReview).length}단어</span></div><h3>${esc(sh.title)}</h3><div class="progress" style="margin:10px 0"><span style="width:${sh.caseMastery||0}%"></span></div><div class="btn-row"><button class="btn secondary open-sheet" data-id="${esc(sh.sheetId)}" type="button">열기</button><button class="btn secondary review-sheet" data-id="${esc(sh.sheetId)}" type="button">단어 확인</button></div></section>`).join('')}`;
+ $('#view').innerHTML=`<div class="section-title"><h2>시험지 · 단어 목록</h2></div><section class="primary-intake"><div><h2>새 시험지 만들기</h2><p>사진 결과는 바로 저장하지 않고 확인 화면을 반드시 거칩니다.</p><div class="btn-row" style="margin-top:10px"><button class="btn primary" id="cameraSheet" type="button">카메라로 찍기</button><button class="btn secondary" id="librarySheet" type="button">사진 보관함</button><button class="btn secondary" id="manualSheet" type="button">직접 입력</button></div></div><img class="intake-illustration" src="${guideAsset('focus')}" alt=""></section><div class="section-title"><h2>보관한 시험지</h2><span>${S.sheets.length}개</span></div>${S.sheets.map(sh=>`<section class="card" style="margin-bottom:8px"><div class="hero-kicker"><span>${stateLabel(sh.status)}</span><span>${(sh.items||[]).filter(w=>!w.needsReview).length}단어</span></div><h3>${esc(sh.title)}</h3><div class="progress" style="margin:10px 0"><span style="width:${sh.caseMastery||0}%"></span></div><div class="btn-row"><button class="btn secondary open-sheet" data-id="${esc(sh.sheetId)}" type="button">열기</button><button class="btn secondary review-sheet" data-id="${esc(sh.sheetId)}" type="button">단어 확인</button></div></section>`).join('')}`;
  $('#cameraSheet').onclick=()=>$('#sheetCameraInput').click();$('#librarySheet').onclick=()=>$('#sheetLibraryInput').click();$('#manualSheet').onclick=()=>renderManualEntry('단어를 직접 입력하거나 한 번에 붙여넣어 학습 목록을 만들 수 있어요.');$$('.open-sheet').forEach(b=>b.onclick=()=>{window.HideEnglishCycleV1?.disable?.();S.activeSheetId=b.dataset.id;save();currentTab='study';render()});$$('.review-sheet').forEach(b=>b.onclick=()=>{S.activeSheetId=b.dataset.id;save();renderOCRReview(allWords(),false)});setPartner('시험지는 설정에 숨기지 않아. 여기서 바로 열고 확인할 수 있어.','note')
 }
 async function preflightImage(file){
@@ -381,7 +396,7 @@ function renderOCRReview(rows,isDraft=false,message=''){
  $('#view').innerHTML=`<section class="card"><div class="hero-kicker"><span>단어 확인</span><span id="ocrRowsCount">${data.length}개</span></div>
    <h2>단어와 뜻 확인하기</h2><p>${message||'사진에서 찾은 영어 단어와 뜻을 확인해 주세요. 불확실한 항목은 고치거나 직접 승인해야 학습할 수 있어요.'}</p>
    <section class="hs-bulk-vocabulary" aria-label="단어 한꺼번에 입력">
-    <label for="hsBulkText">📝 단어를 한 번에 붙여넣기</label>
+    <label for="hsBulkText">단어를 한 번에 붙여넣기</label>
     <p>영어 단어와 뜻을 한 줄에 하나씩 적어 주세요. 예: apple - 사과 또는 apple[TAB]사과</p>
     <textarea id="hsBulkText" rows="4" placeholder="apple - 사과&#10;banana - 바나나&#10;river - 강"></textarea>
     <button class="btn secondary" id="hsImportBulk" type="button">아래 표에 적용하기</button>
@@ -491,12 +506,12 @@ function renderLearningHub(){
  const ws=validWords();
  if(!ws.length)return renderSheets();
  const stages=[
-  {id:'first',title:'처음 만나기',caption:'보고 · 듣고 · 뜻 찾기',glyph:'🌱'},
-  {id:'meaning',title:'뜻 단서',caption:'영어와 뜻 구분하기',glyph:'🍃'},
-  {id:'connection',title:'연결의 길',caption:'짝을 찾아 이어 보기',glyph:'🌿'},
-  {id:'weak',title:'다시 찾을 단어',caption:'어려웠던 단서 살펴보기',glyph:'🔎'},
-  {id:'code',title:'숨은 단어 찾기',caption:'철자를 스스로 완성하기',glyph:'🗝️'},
-  {id:'retrace',title:'다시 찾아보기',caption:'놓친 단서를 다시 찾기',glyph:'📖'}
+  {id:'first',title:'처음 만나기',caption:'보고 · 듣고 · 뜻 찾기',glyph:'1'},
+  {id:'meaning',title:'뜻 단서',caption:'영어와 뜻 구분하기',glyph:'2'},
+  {id:'connection',title:'연결의 길',caption:'짝을 찾아 이어 보기',glyph:'3'},
+  {id:'weak',title:'다시 찾을 단어',caption:'어려웠던 단서 살펴보기',glyph:'4'},
+  {id:'code',title:'숨은 단어 찾기',caption:'철자를 스스로 완성하기',glyph:'5'},
+  {id:'retrace',title:'다시 찾아보기',caption:'놓친 단서를 다시 찾기',glyph:'6'}
  ];
  const phase=S.learning?.phase||'first';
  const index=phase==='done'?stages.length:Math.max(0,stages.findIndex(x=>x.id===phase));
@@ -504,7 +519,7 @@ function renderLearningHub(){
  $('#view').innerHTML=`
  <section class="hs-journey" aria-label="숲속 단어 탐험">
   <div class="hs-journey-scene">
-   <div class="hs-journey-title"><span>🌿 숨은 단어의 숲</span><h2>단서들을 따라 찾아봐!</h2><p>${esc(sh.title)} · ${ws.length}개 단어</p></div>
+   <div class="hs-journey-title"><span>숨은 단어의 숲</span><h2>단서들을 따라 찾아봐!</h2><p>${esc(sh.title)} · ${ws.length}개 단어</p></div>
    <div class="hs-journey-current">현재 길: ${esc(here.title)}</div>
   </div>
   <ol class="hs-journey-trail" aria-label="단어 탐험 순서">
@@ -547,7 +562,7 @@ function renderFirstContact(){
   <section class="hs-first-story" aria-label="단어를 처음 만나는 숲">
    <header class="hs-first-forest">
     <div class="hs-first-wind" aria-hidden="true">✦　✧　✦</div>
-    <span class="hs-first-eyebrow">🌿 단어 탐험 · 첫 번째 길</span>
+    <span class="hs-first-eyebrow">TRACE · 처음 찾기</span>
     <h2>나뭇잎 뒤에 누가 숨어 있을까?</h2>
     <span class="hs-first-pager">${i+1} / ${ws.length}</span>
     <div class="hs-first-progress"><span style="width:${step}%"></span></div>
@@ -555,16 +570,16 @@ function renderFirstContact(){
    <div class="hs-first-content">
     <p class="hs-first-instruction">단어를 듣고, 나뭇잎을 열어 뜻을 발견해 봐!</p>
     <button class="hs-first-flip" id="hsFirstFlip" type="button" aria-expanded="false" aria-label="${esc(w.eng)}의 뜻 확인하기">
-     <span class="hs-first-leaf" aria-hidden="true">🍃</span>
+     <span class="hs-first-leaf" aria-hidden="true"></span>
      <span class="hs-first-word ${w.eng.length>=10?'is-long':''}">${esc(w.eng)}</span>
      <span class="hs-first-flip-invite" id="hsFirstFlipInvite">나뭇잎을 톡! 뜻을 찾아봐</span>
      <span class="hs-first-answer" id="hsFirstAnswer" hidden>${esc(w.kor)}</span>
      ${w.example?`<span class="hs-first-example" id="hsFirstExample" hidden>${esc(w.example)}</span>`:''}
     </button>
-    <button class="hs-first-listen" id="speakWord" type="button"><span aria-hidden="true">🔊</span> 소리 듣기 <small id="hsSoundState">천천히 들어 보자</small></button>
+    <button class="hs-first-listen" id="speakWord" type="button"><span aria-hidden="true"></span> 소리 듣기 <small id="hsSoundState">천천히 들어 보자</small></button>
     <p class="hs-first-feedback" id="hsFirstFeedback" role="status" aria-live="polite">정답 시험이 아니야. 단어를 만나고 익히는 시간!</p>
     <div class="hs-first-actions">
-      <button class="btn secondary" id="firstUnsure" type="button">🌱 다시 만나기</button>
+      <button class="btn secondary" id="firstUnsure" type="button">다시 만나기</button>
       <button class="btn primary" id="firstNext" type="button">${i===ws.length-1?'뜻 단서로 출발':'다음 단어 →'}</button>
     </div>
    </div>
@@ -608,13 +623,13 @@ function renderConnection(){
   save();
   const evidence=linkSourcedEvidence(words);
   if(!evidence){renderConnectionPairs(words,false);return}
-  $('#view').innerHTML='<section class="learning-shell" data-link-principle><div class="learn-head"><div><span class="phase-chip">연결의 길 · 1/3</span><h2>단서의 원리 찾기</h2></div></div><section class="card"><p>출처가 확인된 단서를 읽고 관련 단어를 찾아보세요.</p><h3>'+esc(evidence.word.eng)+'</h3><p>'+esc(evidence.principle)+'</p><small>근거: '+esc(evidence.sourceRef)+'</small><button class="btn primary full" id="linkPrincipleNext" type="button">관련 단어 찾기 →</button></section></section>';
+  $('#view').innerHTML='<section class="learning-shell" data-link-principle><div class="learn-head"><div><span class="phase-chip">연결의 길 · LINK 1/3</span><h2>단서의 원리 찾기</h2></div></div><section class="card"><p>출처가 확인된 단서를 읽고 관련 단어를 찾아보세요.</p><h3>'+esc(evidence.word.eng)+'</h3><p>'+esc(evidence.principle)+'</p><small>근거: '+esc(evidence.sourceRef)+'</small><button class="btn primary full" id="linkPrincipleNext" type="button">관련 단어 찾기 →</button></section></section>';
   $('#linkPrincipleNext').onclick=()=>renderLinkRelated(words,evidence);
 }
 function renderLinkRelated(words,evidence){
   const distractors=shuffle(validWords().filter(x=>x.id!==evidence.related.id && x.id!==evidence.word.id)).slice(0,3);
   const options=shuffle([evidence.related,...distractors]);
-  $('#view').innerHTML='<section class="learning-shell" data-link-related><div class="learn-head"><div><span class="phase-chip">연결의 길 · 2/3</span><h2>연관 단어 구별하기</h2></div></div><section class="card"><p>'+esc(evidence.word.eng)+' · '+esc(evidence.principle)+'</p><div class="choice-grid">'+options.map(x=>'<button class="choice" type="button" data-link-choice="'+esc(x.id)+'">'+esc(x.eng)+'</button>').join('')+'</div><p id="linkRelatedFeedback" role="status" aria-live="polite">관계가 맞는 단어를 탭해 보세요.</p></section></section>';
+  $('#view').innerHTML='<section class="learning-shell" data-link-related><div class="learn-head"><div><span class="phase-chip">연결의 길 · LINK 2/3</span><h2>연관 단어 구별하기</h2></div></div><section class="card"><p>'+esc(evidence.word.eng)+' · '+esc(evidence.principle)+'</p><div class="choice-grid">'+options.map(x=>'<button class="choice" type="button" data-link-choice="'+esc(x.id)+'">'+esc(x.eng)+'</button>').join('')+'</div><p id="linkRelatedFeedback" role="status" aria-live="polite">관계가 맞는 단어를 탭해 보세요.</p></section></section>';
   $$('[data-link-choice]').forEach(btn=>btn.onclick=()=>{
     if(btn.dataset.linkChoice!==evidence.related.id){
       $('#linkRelatedFeedback').textContent='이 단어가 연결되는 근거는 아직 확인되지 않았어요. 다시 찾아보세요.';
@@ -627,7 +642,7 @@ function renderLinkRelated(words,evidence){
 }
 function renderConnectionPairs(words,sourceSupported){
   const left=shuffle(words),right=shuffle(words);
-  $('#view').innerHTML='<section class="learning-shell" data-link-mixed><div class="learn-head"><div><span class="phase-chip">연결의 길 · '+(sourceSupported?'3/3':'짝맞추기 연습')+'</span><h2>단어와 뜻 연결</h2></div><b>'+(S.learning.connectionRound+1)+'번째 길</b></div><section class="card">'+(sourceSupported?'<p>원리와 연관 단어를 찾았어요. 이제 여러 단어와 뜻을 연결해 보세요.</p>':'<p role="status">영어 단어와 뜻을 짝지어 연결해 봐.</p>')+'<div class="tile-board"><div>'+left.map(w=>'<button class="tile tile-eng" data-id="'+esc(w.id)+'" data-side="eng" type="button">'+esc(w.eng)+'</button>').join('')+'</div><div>'+right.map(w=>'<button class="tile tile-kor" data-id="'+esc(w.id)+'" data-side="kor" type="button">'+esc(w.kor)+'</button>').join('')+'</div></div><button class="btn primary full" id="connectionNext" style="margin-top:12px" type="button" disabled>다음 라운드</button></section></section>';
+  $('#view').innerHTML='<section class="learning-shell" data-link-mixed><div class="learn-head"><div><span class="phase-chip">연결의 길 · '+(sourceSupported?'LINK 3/3':'LINK · 짝맞추기 연습')+'</span><h2>단어와 뜻 연결</h2></div><b>'+(S.learning.connectionRound+1)+'번째 길</b></div><section class="card">'+(sourceSupported?'<p>원리와 연관 단어를 찾았어요. 이제 여러 단어와 뜻을 연결해 보세요.</p>':'<p role="status">확인된 관계 단서는 아직 없어요. 단어와 뜻을 연결하는 연습부터 해 봐요.</p>')+'<div class="tile-board"><div>'+left.map(w=>'<button class="tile tile-eng" data-id="'+esc(w.id)+'" data-side="eng" type="button">'+esc(w.eng)+'</button>').join('')+'</div><div>'+right.map(w=>'<button class="tile tile-kor" data-id="'+esc(w.id)+'" data-side="kor" type="button">'+esc(w.kor)+'</button>').join('')+'</div></div><button class="btn primary full" id="connectionNext" style="margin-top:12px" type="button" disabled>다음 라운드</button></section></section>';
   $$ ('.tile').forEach(b=>b.onclick=()=>tilePick(b));
   setPartner(sourceSupported?'확인된 관계를 바탕으로 여러 단어를 연결해 보자.':'짝을 다 맞추면 다음 라운드로 가자.','play');
 }
@@ -753,6 +768,9 @@ function renderRecords(){
  });
  const reviewWords=words.filter(w=>weakScore(w)>0||['HINT_USED','WRONG','PASS','TIMEOUT','UNSURE'].includes(byWord.get(w.id)?.result));
  const delayed=words.filter(w=>S.memory?.[w.id]?.verification==='DELAYED_RETRIEVAL_CORRECT');
+ const ctx=S.sharedLearningContext||{};
+ const linked=!!hsAssignedSubject()||['session_id','goal_id','task_id','lap_id','return_target'].some(k=>ctx[k]||new URLSearchParams(location.search).has(k));
+ const retryCount=!linked&&hsHomeSubject==='ENGLISH'&&sheet()?.sourceType!=='sample'&&sheet()?.recognitionMeta?.reviewedAt&&!S.englishPracticeCycle?.active?words.filter(w=>S.codeRed?.retrace?.includes(w.id)).length:0;
  const cycle=S.englishPracticeCycle?.lastResult?.state==='LOCAL_IMMEDIATE_PRACTICE_ONLY'?S.englishPracticeCycle.lastResult:null;
  const recent=all.filter(x=>x?.wordId).slice(-6).reverse();
  const dictionary=new Map(words.map(w=>[w.id,w]));
@@ -764,20 +782,20 @@ function renderRecords(){
  $('#view').innerHTML=`
   <section class="hs-discovery-log" aria-label="나의 단어 탐험 도감">
    <header class="hs-discovery-cover">
-    <span>🌿 숲속 발견 도감</span>
+    <span>숲속 발견 도감 · CATCH</span>
     <h2>내가 찾은 단어의 흔적</h2>
     <p>틀린 단어도 사라지지 않아. 다음 탐험의 단서가 돼!</p>
    </header>
    <section class="hs-discovery-book">
     <div class="hs-discovery-stats" aria-label="실제 학습 기록">
-     <div><span aria-hidden="true">🌟</span><b>${independentlyRemembered.length}</b><small>도움 없이 철자 회상</small></div>
-     <div><span aria-hidden="true">🍃</span><b>${reviewWords.length}</b><small>다시 만나볼 단어</small></div>
-     <div><span aria-hidden="true">📖</span><b>${delayed.length}</b><small>나중에도 기억 확인</small></div>
+     <div><span aria-hidden="true"></span><b>${independentlyRemembered.length}</b><small>도움 없이 철자 회상</small></div>
+     <div><span aria-hidden="true"></span><b>${reviewWords.length}</b><small>다시 만나볼 단어</small></div>
+     <div><span aria-hidden="true"></span><b>${delayed.length}</b><small>나중에도 기억 확인</small></div>
     </div>
     <p class="hs-discovery-caution">오늘 맞힌 것과 오래 기억하는 것은 달라요. 복습할 단어는 기록을 보고 다시 찾아요.</p>
     <div class="hs-discovery-actions">
-     <button class="btn primary" type="button" id="hsRecordContinue">🌿 숲 탐험 이어가기</button>
-     <button class="btn secondary" type="button" id="hsRecordSources">📄 시험지 살펴보기</button>
+     <button class="btn primary" type="button" id="hsRecordContinue">탐험 방법 고르기</button>
+     <button class="btn secondary" type="button" id="hsRecordSources">시험지 살펴보기</button>
     </div>
 
     ${cycle?`<section class="hs-discovery-cycle"><h3>이번 주 영어 탐험 · 신규 12 + 복습 24</h3>
@@ -786,14 +804,15 @@ function renderRecords(){
        <div><span>지난 단어</span><b>${cycle.review24.independent_correct}/${cycle.review24.total}</b><small>스스로 회상</small></div>
       </div><small>즉시 회상 관찰 · 장기 성취 점수로 사용하지 않음</small></section>`:''}
     <section class="hs-discovery-treasure">
-     <div class="hs-discovery-heading"><h3>🔎 다시 찾을 보물</h3><small>${reviewWords.length}개 단서</small></div>
+     <div class="hs-discovery-heading"><h3>다시 찾을 보물</h3><small>${reviewWords.length}개 단서</small></div>
      ${reviewWords.length?`<div class="hs-discovery-words">${reviewWords.slice(0,9).map(w=>
       `<button class="hs-discovery-word" type="button" data-discover-word="${esc(w.id)}"><b>${esc(w.eng)}</b><small>뜻 보기 · 소리 듣기</small></button>`).join('')}</div>`:
      '<p>지금은 다시 찾을 단서가 없어요. 새 단어를 만난 뒤 이곳에서 확인해 봐요.</p>'}
-     <p class="hs-discovery-reveal" id="hsDiscoveryReveal" role="status" aria-live="polite">보물을 누르면 뜻을 발견하고 발음도 들을 수 있어요.</p>
+     <p class="hs-discovery-reveal" id="hsDiscoveryReveal" role="status" aria-live="polite">보물을 누르면 뜻과 소리를 다시 익힐 수 있어요. 이것은 회상 성공으로 기록되지 않아요.</p>
+     ${retryCount?`<button class="btn primary full" type="button" id="hsRecordRetry">다시 찾기 · ${retryCount}개</button>`:''}
     </section>
     <section class="hs-discovery-recent">
-     <div class="hs-discovery-heading"><h3>📜 최근 발견 흔적</h3><small>${recent.length}개 기록</small></div>
+     <div class="hs-discovery-heading"><h3>최근 발견 흔적</h3><small>${recent.length}개 기록</small></div>
      ${recent.length?recent.map(x=>{
       const w=dictionary.get(x.wordId);
       return `<div class="hs-discovery-event"><b>${esc(w?.eng||'단어')}</b><span>${esc(label(x.result||x.type))}</span><small>${sourceLabel(x.wordId)}</small></div>`;
@@ -809,11 +828,12 @@ function renderRecords(){
   $('#hsDiscoveryReveal').textContent=`${w.eng} — ${w.kor} · 다시 기억할 단서`;
   speakWord(w.eng);
  });
- $('#hsRecordContinue').onclick=()=>{currentTab='study';viewStack=[];render()};
+ $('#hsRecordContinue').onclick=()=>{currentTab='explore';viewStack=[];render()};
+ $('#hsRecordRetry')?.addEventListener('click',()=>{if(retryCount)pushView(renderRetrace)});
  $('#hsRecordSources').onclick=()=>{if(S.englishPracticeCycle?.active&&window.HideEnglishCycleV1?.show)window.HideEnglishCycleV1.show();else{currentTab='sheets';viewStack=[];render()}};
  setPartner('단어 하나하나가 작은 발견이야. 다시 만나볼 단어도 여기에서 찾을 수 있어.','note');
 }
 function exportData(){const copy=clone(S);delete copy.settings.geminiKey;const blob=new Blob([JSON.stringify(copy,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`HIDE_SEEK_WORD_DATA_${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 async function importData(file){try{const data=JSON.parse(await file.text()),m=migrate(data);if(!Array.isArray(m.sheets)||!m.sheets.length)throw new Error('시험지 데이터가 없어요.');S=m;save();toast('데이터를 불러왔어요.');$('#modalRoot').innerHTML='';render()}catch(e){toast(`불러오기 실패: ${e.message||'파일을 확인해 주세요.'}`)}}
-function openSettings(){$('#modalRoot').innerHTML=`<div class="modal-back"><section class="modal"><div class="section-title"><h2>설정</h2><button class="circle-btn" id="closeSettings" type="button">닫기</button></div><div class="setting"><div><label>길잡이 음성</label><small>영어 단어 발음보다 우선하지 않습니다.</small></div><button class="switch ${S.settings.partnerVoice?'on':''}" data-toggle="partnerVoice" type="button"><i></i></button></div><div class="setting"><div><label>Reduced Motion</label><small>과한 움직임을 줄입니다.</small></div><button class="switch ${S.settings.reducedMotion?'on':''}" data-toggle="reducedMotion" type="button"><i></i></button></div><div class="setting"><div style="width:100%"><label for="settingSchoolGrade">학교 학년</label><small>학년에 맞는 국어·사회·과학·수학 단서를 고릅니다.</small><select class="input" id="settingSchoolGrade"><option value="">학년 나중에 설정</option><option value="preschool" ${S.profile.school_stage==="preschool"?"selected":""}>취학 전</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${Number(S.profile.school_grade)===n?"selected":""}>초등 ${n}학년</option>`).join("")}</select></div></div><div class="setting"><div><label>긴장 연출 줄이기</label><small>숨은 단어 찾기의 제한 시간을 조금 넉넉하게 제공합니다.</small></div><button class="switch ${S.settings.pressureReduced?'on':''}" data-toggle="pressureReduced" type="button"><i></i></button></div><div class="setting"><div style="width:100%"><label>Gemini API Key</label><small>개인 테스트용 · 이번 브라우저 세션에만 보관. 공개 배포는 서버 프록시 권장.</small><input id="apiKey" class="input" type="password" value="${esc(runtimeApiKey)}" placeholder="API Key"></div></div><div class="setting"><div style="width:100%"><label>Gemini Model</label><input id="apiModel" class="input" value="${esc(S.settings.geminiModel)}"></div></div><div class="btn-row" style="margin-top:13px"><button class="btn secondary" id="exportData" type="button">데이터 내보내기</button><button class="btn secondary" id="importData" type="button">데이터 불러오기</button></div><button class="btn primary full" id="saveSettings" style="margin-top:8px" type="button">설정 저장</button><button class="btn secondary full" id="restartOnboarding" style="margin-top:8px" type="button">프로필/길잡이 다시 설정</button><p style="margin-top:10px">Build ${APP_REV} · Schema ${SCHEMA_VERSION}</p></section></div>`;$('#closeSettings').onclick=()=>$('#modalRoot').innerHTML='';$$('[data-toggle]').forEach(b=>b.onclick=()=>{const k=b.dataset.toggle;S.settings[k]=!S.settings[k];b.classList.toggle('on',S.settings[k]);save()});$('#saveSettings').onclick=()=>{runtimeApiKey=$('#apiKey').value.trim();sessionStorage.setItem(SESSION_API_KEY,runtimeApiKey);S.settings.geminiModel=$('#apiModel').value.trim()||'gemini-2.5-flash';const gradeRaw=$('#settingSchoolGrade')?.value||'';S.profile.school_grade=/^[1-6]$/.test(gradeRaw)?Number(gradeRaw):'';S.profile.school_stage=gradeRaw==='preschool'?'preschool':gradeRaw?'elementary':'';save();$('#modalRoot').innerHTML='';toast('설정을 저장했어요. API Key는 세션에만 유지됩니다.')};$('#restartOnboarding').onclick=()=>{S.onboardingDone=false;S.onboardingStep=0;save();$('#modalRoot').innerHTML='';render()};$('#exportData').onclick=exportData;$('#importData').onclick=()=>$('#importDataInput').click()}
+function openSettings(){$('#modalRoot').innerHTML=`<div class="modal-back"><section class="modal"><div class="section-title"><h2>설정</h2><button class="circle-btn" id="closeSettings" type="button">닫기</button></div><div class="setting"><div><label>동행 탐험대원 음성</label><small>영어 단어 발음보다 우선하지 않습니다.</small></div><button class="switch ${S.settings.partnerVoice?'on':''}" data-toggle="partnerVoice" type="button"><i></i></button></div><div class="setting"><div><label>Reduced Motion</label><small>과한 움직임을 줄입니다.</small></div><button class="switch ${S.settings.reducedMotion?'on':''}" data-toggle="reducedMotion" type="button"><i></i></button></div><div class="setting"><div style="width:100%"><label for="settingSchoolGrade">학교 학년</label><small>학년에 맞는 국어·사회·과학·수학 단서를 고릅니다.</small><select class="input" id="settingSchoolGrade" ${S.profile.centralProfileSource==="TAKY_CONFIRMED_MEMBER"?"disabled":""}><option value="">학년 나중에 설정</option><option value="preschool" ${S.profile.school_stage==="preschool"?"selected":""}>취학 전</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${Number(S.profile.school_grade)===n?"selected":""}>초등 ${n}학년</option>`).join("")}</select></div></div><div class="setting"><div><label>긴장 연출 줄이기</label><small>숨은 단어 찾기의 제한 시간을 조금 넉넉하게 제공합니다.</small></div><button class="switch ${S.settings.pressureReduced?'on':''}" data-toggle="pressureReduced" type="button"><i></i></button></div><div class="setting"><div style="width:100%"><label>Gemini API Key</label><small>개인 테스트용 · 이번 브라우저 세션에만 보관. 공개 배포는 서버 프록시 권장.</small><input id="apiKey" class="input" type="password" value="${esc(runtimeApiKey)}" placeholder="API Key"></div></div><div class="setting"><div style="width:100%"><label>Gemini Model</label><input id="apiModel" class="input" value="${esc(S.settings.geminiModel)}"></div></div><div class="btn-row" style="margin-top:13px"><button class="btn secondary" id="exportData" type="button">데이터 내보내기</button><button class="btn secondary" id="importData" type="button">데이터 불러오기</button></div><button class="btn primary full" id="saveSettings" style="margin-top:8px" type="button">설정 저장</button><button class="btn secondary full" id="restartOnboarding" style="margin-top:8px" type="button">프로필/동행 탐험대원 다시 설정</button><p style="margin-top:10px">Build ${APP_REV} · Schema ${SCHEMA_VERSION}</p></section></div>`;$('#closeSettings').onclick=()=>$('#modalRoot').innerHTML='';$$('[data-toggle]').forEach(b=>b.onclick=()=>{const k=b.dataset.toggle;S.settings[k]=!S.settings[k];b.classList.toggle('on',S.settings[k]);save()});$('#saveSettings').onclick=()=>{runtimeApiKey=$('#apiKey').value.trim();sessionStorage.setItem(SESSION_API_KEY,runtimeApiKey);S.settings.geminiModel=$('#apiModel').value.trim()||'gemini-2.5-flash';const gradeRaw=$('#settingSchoolGrade')?.value||'';if(S.profile.centralProfileSource!=='TAKY_CONFIRMED_MEMBER'){S.profile.school_grade=/^[1-6]$/.test(gradeRaw)?Number(gradeRaw):'';S.profile.school_stage=gradeRaw==='preschool'?'preschool':gradeRaw?'elementary':'';}save();$('#modalRoot').innerHTML='';toast('설정을 저장했어요. API Key는 세션에만 유지됩니다.')};$('#restartOnboarding').onclick=()=>{if(S.profile.centralProfileSource==='TAKY_CONFIRMED_MEMBER')return toast('공용 프로필은 Ready & Set에서 수정해 주세요.');S.onboardingDone=false;S.onboardingStep=0;save();$('#modalRoot').innerHTML='';render()};$('#exportData').onclick=exportData;$('#importData').onclick=()=>$('#importDataInput').click()}
 $('#settingsBtn').onclick=openSettings;$('#backBtn').onclick=goBack;$('#partnerVoiceBtn').onclick=()=>partnerSpeak();$('#profileCameraInput').addEventListener('change',e=>profilePicked(e.target.files[0]));$('#profileLibraryInput').addEventListener('change',e=>profilePicked(e.target.files[0]));$('#sheetCameraInput').addEventListener('change',e=>sheetPicked(e.target.files[0]));$('#sheetLibraryInput').addEventListener('change',e=>sheetPicked(e.target.files[0]));$('#importDataInput').addEventListener('change',e=>importData(e.target.files[0]));$$('.nav-btn').forEach(b=>b.onclick=()=>{viewStack=[];stopCodeTimer();currentTab=b.dataset.tab;render()});save();render();globalThis.HideExplorerCrewAuthorityConsumer?.boot?.({storage:localStorage,locationHref:location.href,replaceUrl:u=>history.replaceState(null,'',u),host:$("#partnerBar"),img:$("#partnerAvatar"),name:$("#partnerName")});

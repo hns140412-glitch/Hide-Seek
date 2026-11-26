@@ -24,7 +24,11 @@ const readContext=()=>{
   try{
     const p=new URLSearchParams(location.search);
     const bridge=window.HideSeekBridge?.context?.()||{};
-    return Object.fromEntries(CONTEXT_KEYS.map(k=>[k,clean(p.get(k)||bridge[k])]));
+    const out=Object.fromEntries(CONTEXT_KEYS.map(k=>[k,clean(p.get(k)||bridge[k])]));
+    const verified=window.HideMemberProfileConsumerV1?.status?.();
+    if(verified?.state==='BOUND')return {...out,child_id:verified.member_id,school_grade:verified.profile.schoolStage,school_stage:verified.profile.schoolStage,age:''};
+    if(verified?.scoped)return {...out,child_id:'',school_grade:'',school_stage:'',age:''};
+    return out;
   }catch{return Object.fromEntries(CONTEXT_KEYS.map(k=>[k,'']))}
 };
 
@@ -235,7 +239,7 @@ function bind(decoder,adapted,projection){
   return result;
 }
 async function tryLive(ctx,gradeContext,subject,decoder){
-  const runtime=window.TAKY_FAMILY_RUNTIME;
+  const stamp=profileStamp();const runtime=window.TAKY_FAMILY_RUNTIME;
   if(!runtime||!ctx.child_id||subject==='ALL')return null;
   if(typeof runtime.getToken!=='function'||typeof runtime.getFamilyId!=='function'||!clean(runtime.apiBaseUrl))return null;
   try{
@@ -271,6 +275,7 @@ async function tryLive(ctx,gradeContext,subject,decoder){
     if(liveGrade.state!=='RESOLVED')throw new Error('LIVE_'+liveGrade.reason);
     const adapted=adaptCards(body.cards,applyEvidenceStep(liveGrade,lc.evidence_band_step),{recommendations:body.term_recommendations});
     if(!adapted.cards.length)throw new Error('LIVE_NO_GRADE_ELIGIBLE_TERMS');
+    if(stamp!==profileStamp())return null;
     const result=bind(decoder,adapted,{
       projection_version:body.term_response_version||null,
       generated_by:body.authority||'TAKY_LEARNING_ENGINE_CORE',
@@ -290,7 +295,9 @@ async function tryLive(ctx,gradeContext,subject,decoder){
     return null;
   }
 }
+const profileStamp=()=>JSON.stringify(window.HideMemberProfileConsumerV1?.status?.()||null);
 async function loadStatic(gradeContext,subject,decoder){
+  const stamp=profileStamp();
   const stage=gradeContext.school_stage;
   let payload;
   try{
@@ -300,6 +307,7 @@ async function loadStatic(gradeContext,subject,decoder){
   }catch(err){
     return failClosed('PROJECTION_UNAVAILABLE',{reason:String(err?.message||err)},decoder);
   }
+  if(stamp!==profileStamp())return {state:'STALE_PROFILE_PROJECTION'};
   const pack=payload?.by_stage?.[stage]?.[subject];
   // Static fallback carries no engine-interpreted learner evidence: band step stays 0.
   const adapted=adaptCards(pack?.cards,gradeContext,{recommendations:pack?.recommendations});
@@ -334,7 +342,8 @@ async function boot(){
   }
   const subject=normalizedSubject||'ALL';
   if(subject==='ALL')return failClosed('SUBJECT_SELECTION_REQUIRED',{school_stage:gradeContext.school_stage},decoder);
-  const live=await tryLive(ctx,gradeContext,subject,decoder);
+  const stamp=profileStamp();const live=await tryLive(ctx,gradeContext,subject,decoder);
+  if(stamp!==profileStamp())return {state:'STALE_PROFILE_PROJECTION'};
   if(live)return live;
   return loadStatic(gradeContext,subject,decoder);
 }
@@ -344,7 +353,9 @@ async function projectSubject(rawSubject,additionalContext={}){
   const subject=SUBJECT_MAP[clean(rawSubject).toUpperCase()]||SUBJECT_MAP[clean(rawSubject)]||null;
   if(!['KOREAN','SOCIAL','SCIENCE','MATH'].includes(subject))
     return {state:'SUBJECT_NOT_SUPPORTED',subject:rawSubject};
-  const ctx={...readContext(),...additionalContext,subject};
+  const canonical=readContext();const verified=window.HideMemberProfileConsumerV1?.status?.();
+  const scoped=!!verified?.scoped;
+  const ctx=scoped?{...additionalContext,...canonical,subject}:{...canonical,...additionalContext,subject};
   const gradeContext=resolveGradeContext(ctx);
   if(gradeContext.state!=='RESOLVED')
     return {state:'NO_GRADE_CONTEXT',reason:gradeContext.reason,subject};
@@ -358,6 +369,7 @@ async function projectSubject(rawSubject,additionalContext={}){
   }
   return loadStatic(gradeContext,subject,decoder);
 }
+window.addEventListener('hide-confirmed-member-context-changed',()=>invalidate(window.HideTermDecoderV1));
 window.HideLearningTermLoaderV1=Object.freeze({version:VERSION,boot,projectSubject,context:readContext,resolveGradeContext,applyEvidenceStep,adaptCards});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>boot(),{once:true});
 else boot();

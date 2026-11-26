@@ -18,7 +18,7 @@ async function run(browser,name,viewport){
  const tap=async sel=>{await page.locator(sel).first().tap();await page.waitForTimeout(120)};
  const shot=async label=>page.screenshot({path:path.join(shotDir,'hanja-camps-'+name+'-'+label+'.png')});
  await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'load'});
- await page.evaluate(()=>{S.onboardingDone=true;S.settings.partnerVoice=false;delete S.hanjaPractice;currentTab='home';hsHomeSubject=null;render()});
+ await page.evaluate(()=>{S.onboardingDone=true;S.settings.partnerVoice=false;delete S.hanjaPractice;currentTab='explore';hsHomeSubject=null;render()});
  await tap('[data-hs-subject=HANJA]');
  await tap('[data-mode=trace]');
  await page.waitForSelector('[data-hanja-mode=TRACE] .hs-hanja-big',{timeout:15000});
@@ -80,7 +80,7 @@ async function run(browser,name,viewport){
  const cleared=await page.evaluate(()=>({log:{...S.hanjaPractice.wrongLog},recovered:S.hanjaPractice.recovered,outbox:(S.takyLearningOutbox||[]).filter(x=>x.payload?.instrument_version==='HIDE_HANJA_REFERENCE_PRACTICE_V1').length,practice:S.hanjaPractice.records.every(r=>r.practice_only&&r.grade_authority==='NONE_REFERENCE_PRACTICE_ONLY')}));
  check(!cleared.log[idOf(missChar)]&&cleared.recovered===1&&cleared.outbox===0&&cleared.practice,name+' review cleared, practice only '+JSON.stringify(cleared));
  await page.reload({waitUntil:'load'});
- await page.evaluate(()=>{S.onboardingDone=true;S.settings.partnerVoice=false;currentTab='home';hsHomeSubject=null;render()});
+ await page.evaluate(()=>{S.onboardingDone=true;S.settings.partnerVoice=false;currentTab='explore';hsHomeSubject=null;render()});
  await tap('[data-hs-subject=HANJA]');
  await tap('[data-mode=recall]');
  await page.waitForSelector('[data-hanja-mode=RECALL] [data-hanja-answer]');
