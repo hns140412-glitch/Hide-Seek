@@ -22,3 +22,9 @@
 .hs-ko-learning .hs-ko-words b{font-size:18px;line-height:1.35;word-break:keep-all}
 .hs-ko-learning .hs-ko-words li{max-width:100%}
 @media(max-height:700px){.hs-ko-learning .hs-ko-card{padding:10px}.hs-ko-learning .hs-ko-sentence{font-size:18px;line-height:1.45}.hs-ko-learning .hs-ko-phrase{font-size:26px}}
+/* Entry on the 국어 learning-way screen (EXPLORE). */
+.hs-ko-entry{position:absolute;z-index:3;left:12px;bottom:calc(var(--safe-bottom,0px) + 12px);width:calc(100% - min(51vw,202px) - 33px);display:grid;gap:3px;min-height:60px;margin:0;padding:10px 14px;border:3px solid #90613a;border-radius:22px;background:linear-gradient(128deg,#f9e5bc 0%,#f1d3a4 58%,#d3a76f 90%);box-shadow:inset 0 3px 4px #fff7db,1px 5px 0 #67452b,0 8px 15px rgba(9,29,16,.32);color:#4b2d12;text-align:left;cursor:pointer}
+.hs-ko-entry:active{transform:scale(.975)}
+@media(min-width:700px){.hs-ko-entry{left:50%;transform:translateX(-50%);width:min(460px,calc(100% - 32px))}.hs-ko-entry:active{transform:translateX(-50%) scale(.975)}}
+.hs-ko-entry b{font-size:17px;font-weight:900}
+.hs-ko-entry small{font-size:12px;font-weight:750;line-height:1.45;word-break:keep-all}
