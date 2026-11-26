@@ -42,4 +42,17 @@ for(const x of d.chain){
 }
 for(const t of d.themes)ok(Array.isArray(t.modes)&&t.modes.length,'theme modes '+t.id);
 ok(d.themes.find(t=>t.id==='CHAIN').modes.join()==='CORE,RECALL','끝말잇기 only CORE/RECALL (GPT G2)');
+// GPT G4 (2026-11-26): no medical claim, reasons for connect words, clearer clues, no voice grading.
+{
+ const all=JSON.stringify(d.connect);ok(!/약|감기|병원/.test(all),'G4 connect has no medical claim');
+ for(const k of Object.keys(d.connect_relations))ok(typeof d.connect_relations[k].why==='string'&&d.connect_relations[k].why.length>5,'G4 why '+k);
+ const mo=id=>d.modifier.find(x=>x.id===id);
+ ok(!mo('mo-03').wrong_nouns.includes('숟가락'),'G4 mo-03 no 시원한 숟가락');ok(!mo('mo-05').wrong_nouns.includes('개미'),'G4 mo-05 no 커다란 개미');
+ for(const x of d.modifier)ok(new RegExp(x.noun+'$').test(x.meaning),'G4 meaning ends with noun for the clue '+x.id);
+ for(const x of d.chain)for(const w of x.wrong)ok(!w.startsWith([...x.word].slice(-1)[0]),'G4 chain distractor breaks the rule '+x.id+' '+w);
+ ok(typeof d.answer_policy==='string','G4 answer policy');
+ const js=require('node:fs').readFileSync(require('node:path').join(__dirname,'..','hide-korean-expression-v1.js'),'utf8');
+ ok(!/SpeechRecognition|spokenOk|VOICE_MATCH/.test(js),'G4 no voice recognition or voice grading');
+ ok(/counts_as_independent_recall:false/.test(js)&&/SELF_REPORTED_KNOWN/.test(js),'G4 self report recorded apart');
+}
 console.log('korean expression data: '+n+' checks passed');

@@ -222,7 +222,7 @@ async function renderHome(){
    (!isHome&&isModes?'<button class="hs-back-subject hs-forest-crest" id="hsBackSubjects" type="button" aria-label="'+esc(subject.label)+' 학습 중 · 과목 바꾸기"><span aria-hidden="true"></span><span class="hs-subject-label">'+esc(subject.label)+'<small>과목 바꾸기</small></span></button>':'')+
    (isHome?'':'<nav class="hs-mode-stack '+(isModes?'hs-mode-stage':'hs-subject-stage')+'" aria-label="'+(isModes?'학습 모드':'6과목 탐험')+'">'+signItems+'</nav>')+
    // 국어 표현 연습 is always one tap away on 국어, also for a child whose grade opens the grade vocabulary.
-   (!isHome&&isModes&&subject.id==='KOREAN'&&window.HideKoreanExpressionV1?'<button id="hsKoPractice" class="hs-ko-entry" type="button"><b>국어 표현 연습</b><small>흉내 내는 말 · 꾸며 주는 말 · 마음 말 · 이어 주는 말 · 끝말잇기</small></button>':'')+
+   (!isHome&&isModes&&subject.id==='KOREAN'&&window.HideKoreanExpressionV1?'<button id="hsKoPractice" class="hs-ko-entry" type="button"><b>국어 표현 연습</b><small>초1~2 참고 연습 · 학년 과제와 따로 기록</small></button>':'')+
    (isHome?'':'<p id="hsSubjectContext" class="hs-subject-context">'+esc(hint)+'</p>')+
    '<p id="hsHomeNotice" class="hs-home-notice" '+(hsHomeNotice?'':'hidden')+' role="status" aria-live="polite">'+esc(hsHomeNotice)+'</p>'+
    '<div class="hs-menu" id="hsMenu" role="dialog" aria-modal="false" aria-label="메뉴" hidden><b class="hs-menu-head">'+name+' · '+esc(S.guide.name||guideOption(S.guide.id).label)+'</b>'+
