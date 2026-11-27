@@ -6,6 +6,7 @@
 // C confirmed CHILD E4: bound, header grade, scoped storage, settings grade locked, single-child restore of the
 //   device's earlier record only after tap + confirm (sheets + hanja camps kept, original kept).
 // D profile E5 after reload: header and Korean projection follow it.  E sign-out: guest state, no child data.
+// Subject (6) and mode (4) picture icons load (Codex, 2026-11-27).
 // No sound without a tap, no page errors, no horizontal overflow.
 const {chromium}=require('D:/Git PWA/Play Camp/node_modules/playwright-core');
 const {spawn}=require('node:child_process');
@@ -44,10 +45,14 @@ async function run(browser,name,viewport){
  await shot('A-home');
  await page.locator('#hsHomeSubjects').tap();await page.waitForTimeout(250);
  check(!(await emojiIn()),name+' A emoji on subjects '+await emojiIn());
+ await page.waitForFunction(s=>[...document.querySelectorAll(s)].every(i=>i.complete),'.hs-subject-icon img',{timeout:4000}).catch(()=>{});
+ check(await page.evaluate(([s,n])=>{const a=[...document.querySelectorAll(s)];return a.length===n&&a.every(i=>i.complete&&i.naturalWidth>0&&i.getBoundingClientRect().width>=28)},['.hs-subject-icon img',6]),name+' picture icons .hs-subject-icon img');
  await shot('A-subjects');
  await page.locator('[data-hs-subject=ENGLISH]').tap();await page.waitForTimeout(250);
  check(!(await emojiIn()),name+' A emoji on modes');
  check(await overflow()<=1,name+' A modes overflow');
+ await page.waitForFunction(s=>[...document.querySelectorAll(s)].every(i=>i.complete),'.hs-mode-icon img',{timeout:4000}).catch(()=>{});
+ check(await page.evaluate(([s,n])=>{const a=[...document.querySelectorAll(s)];return a.length===n&&a.every(i=>i.complete&&i.naturalWidth>0&&i.getBoundingClientRect().width>=28)},['.hs-mode-icon img',4]),name+' picture icons .hs-mode-icon img');
  await shot('A-modes');
  await page.locator('[data-mode=trace]').first().tap();await page.waitForTimeout(400);
  check(await page.evaluate(()=>!!document.querySelector('.hs-first-story')),name+' A english trace opens');

@@ -600,3 +600,10 @@ body:has(#ocrRows) .view{padding-bottom:calc(93px + var(--safe-bottom,0px))}
 body:has(.hs-home) #hideCentralProfileStatus{position:fixed;left:12px;right:12px;top:calc(var(--safe-top,0px) + 80px);z-index:7;max-width:440px;margin:0 auto;box-shadow:0 6px 18px rgba(20,45,28,.25)}
 body:has(.hs-home) #hideCentralProfileStatus[data-state="BOUND"]:not(:has(button)){display:none}
 body:has(.hs-home) #hideCentralProfileStatus{max-height:none;overflow:visible}
+
+/* B11 Codex icons 2026-11-27: picture icons replace the text badges */
+.hs-subject-icon,.hs-mode-icon{background:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important;overflow:visible}
+.hs-subject-icon{width:44px!important;height:44px!important;min-width:44px;flex:0 0 44px}
+.hs-mode-icon{width:42px!important;height:42px!important;flex:0 0 42px}
+.hs-subject-icon img,.hs-mode-icon img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));pointer-events:none;user-select:none}
+@media(max-height:660px){.hs-subject-icon{width:36px!important;height:36px!important;min-width:36px;flex-basis:36px}.hs-mode-stack.hs-mode-stage .hs-mode-icon{width:34px!important;height:34px!important}}

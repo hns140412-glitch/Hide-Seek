@@ -202,10 +202,10 @@ async function renderHome(){
  const needsWords=homeSubject?.id==='ENGLISH'&&!confirmedEnglish;
  const englishQuick=false; // old unapproved shortcut remains disabled
  const signItems=isModes?HS_MODES.map(m=>
-   '<button class="hs-mode-sign" data-mode="'+m.id+'" type="button"><span class="hs-mode-icon" aria-hidden="true">'+m.icon+
+   '<button class="hs-mode-sign" data-mode="'+m.id+'" type="button"><span class="hs-mode-icon" aria-hidden="true"><img src="assets/icons/mode-'+m.id+'.webp?v=20261127-icons" alt="" width="64" height="64" decoding="async" draggable="false">'+
    '</span><span class="hs-mode-copy"><span>'+m.ko+'</span><b>'+m.en+'</b><small>'+m.sub+'</small></span></button>'
  ).join(''):HS_SUBJECTS.map(s=>
-   '<button class="hs-subject-sign" data-hs-subject="'+s.id+'" type="button" aria-label="'+s.label+' 과목 선택"><span class="hs-subject-icon" aria-hidden="true">'+s.icon+
+   '<button class="hs-subject-sign" data-hs-subject="'+s.id+'" type="button" aria-label="'+s.label+' 과목 선택"><span class="hs-subject-icon" aria-hidden="true"><img src="assets/icons/subject-'+s.id.toLowerCase()+'.webp?v=20261127-icons" alt="" width="64" height="64" decoding="async" draggable="false">'+
    '</span><b>'+s.label+'</b><small>'+s.sub+'</small></button>'
  ).join('');
  const hint=isModes?(subject.id==='HANJA'?'한자 훈음 참고 학습 · 학년별 공식 성취 평가와 구분':subject.label+' 단어 탐험')
