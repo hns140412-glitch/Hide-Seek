@@ -12,6 +12,7 @@ global.document={
   addEventListener(){}
 };
 global.window={
+  addEventListener(){},
   HideSeekBridge:{context:()=>({})},
   HideTermDecoderV1:{
     registerCards(cards,options){registered={cards,options};engineOwned=options?.engineOwned===true;return{accepted:cards.length,total:cards.length}},

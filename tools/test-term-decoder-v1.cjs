@@ -5,7 +5,7 @@ const stubs = {};
 const emitted = [];
 // Last button list handed to the decoder per `[data-*]` selector, parsed from the rendered HTML.
 const buttons = {};
-global.window = { HideSeekBridge:{ emit(type, payload){ emitted.push({ type, payload }); } } };
+global.window = { addEventListener(){}, HideSeekBridge:{ emit(type, payload){ emitted.push({ type, payload }); } } };
 global.document = {
   readyState:'complete',
   querySelector(selector){
