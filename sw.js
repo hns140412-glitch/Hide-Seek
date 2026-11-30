@@ -1,3 +1,4 @@
+// release badges 2026-11-30: mission badge reports, new-badge card, 배지 도감 (TAKY_WEB_QUEUE B13)
 // release rev16: sound only when the child taps (no auto 훈음, partner or crew lines) (2026-11-25)
 importScripts('./hide-release-v01.js');
 const RELEASE=globalThis.HideSeekReleaseDescriptor;
@@ -17,6 +18,8 @@ const CORE=[
   './hide-release-v01.js',
   './hide-pwa-update-v01.js',
   './hide-voice-pick-v1.js',
+  './taky-badges-client-v1.js',
+  './hide-badges-v1.js',
   './app.js',
   './hide-runtime.js',
   './hide-recall-direction-v1.js',
