@@ -42,3 +42,91 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(62,126,87,.35);o
 @media(max-width:390px){.view{padding-left:9px;padding-right:9px}.grid2{grid-template-columns:1fr}.guide-grid{grid-template-columns:1fr 1fr}.partner-bar{bottom:calc(69px + var(--safe-bottom))}.world-hero{min-height:304px}.hero-case h1{font-size:21px}.code-word{font-size:23px}.letter-key{width:42px;height:44px}.slot{width:42px;height:48px}.row{grid-template-columns:1fr 1fr auto}.row .badge{grid-column:1/3}.row-delete{grid-column:3;grid-row:1}}
 @media(max-width:340px){.top-safe{grid-template-columns:44px 1fr 44px}.brand-copy small{display:none}.hero-actions{grid-template-columns:1fr}.primary-intake{grid-template-columns:1fr 72px}.guide-peek{width:72px}.choice-grid{grid-template-columns:1fr}.tile-board{grid-template-columns:1fr 1fr}.partner-copy span{font-size:10px}.voice-btn{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}.food-rain{display:none}}
+
+/* HOME environment only; removing home-world restores the existing screen chrome. */
+.app-shell:has(.home-world){background:#234b3b url("./assets/world/hide_seek_forest_asset.png") center/cover fixed}
+.view:has(.home-world){max-width:none;flex:1;padding:0 16px calc(170px + var(--safe-bottom))}
+.home-world{width:100%;max-width:580px;min-width:0;margin:0 auto;padding-top:20px;color:#fff8df;overflow-wrap:anywhere}
+.home-heading{text-align:center;text-shadow:0 2px 6px #17372a}
+.home-heading h1{margin:0;font-size:clamp(30px,8vw,44px);letter-spacing:-.04em}
+.home-heading p{margin:6px 0 20px;font-size:12px;font-weight:700}
+.home-identities{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:clamp(24px,6dvh,64px)}
+.home-user,.home-guide{display:flex;align-items:center;gap:8px;min-width:0;flex:1;text-shadow:0 2px 4px #17372a}
+.home-user>div:last-child,.home-guide>div{min-width:0}
+.home-identities b,.home-identities small{display:block}
+.home-identities b{font-size:14px}.home-identities small{font-size:10px}
+.home-user .avatar-circle{width:46px;height:46px;flex-shrink:0;overflow:hidden;text-shadow:none}
+.home-user .avatar-circle img{width:100%;height:100%;object-fit:cover}
+.home-guide{justify-content:flex-end}.home-guide img{width:54px;height:64px;object-fit:contain;flex-shrink:0}
+.home-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.home-mode{min-width:0;min-height:86px;padding:15px 10px;border:1px solid #e3d39b;border-radius:20px;background:linear-gradient(155deg,#fff9e9f5,#e3edc9f2);color:#254a36;box-shadow:0 6px 18px #102d3655}
+.home-mode strong,.home-mode span{display:block}.home-mode strong{font-size:23px;letter-spacing:.08em}.home-mode span{font-size:12px;margin-top:4px}
+.home-mode:focus-visible,.home-intake button:focus-visible{outline:3px solid #fff1a8;outline-offset:4px}
+.home-mode:hover{background:#fff9e9}
+.home-hub-note{text-align:center;font-size:11px;text-shadow:0 1px 4px #17372a;margin:12px 0}
+.home-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px 8px;border-radius:16px;background:#183f32e8;text-align:center}
+.home-progress b,.home-progress span{display:block}.home-progress b{font-size:18px}.home-progress span{font-size:9px;margin-top:3px}
+.home-intake{text-align:center;margin-top:16px}.home-intake p{font-size:12px;text-shadow:0 1px 4px #17372a}.home-intake>div{display:flex;justify-content:center;gap:8px}.home-intake button{min-height:44px;min-width:0;font-size:12px}
+
+
+/* TAKY-LAF-HIDE-HOME-MOSSFALL-20260927-A: child-facing live DOM reconstruction */
+.app-shell:has(.home-golden) {background:#244c38 url("./assets/world/hide_seek_forest_asset.png") center/cover no-repeat;min-height:100dvh;height:100dvh;overflow:hidden}
+.app-shell:has(.home-golden) .top-safe,.app-shell:has(.home-golden) .bottom-nav,.app-shell:has(.home-golden) .partner-bar {display:none!important}
+.app-shell:has(.home-golden) .view {flex:1;width:100%;max-width:100%;min-height:0;height:100dvh;margin:0;padding:0!important;overflow:hidden}
+.home-golden {position:relative;isolation:isolate;height:100dvh;min-height:0;max-width:560px;margin:0;padding:0;overflow:hidden;color:#fff9e7;background:linear-gradient(180deg,#05190f1f 0%,transparent 28%,#081d0f16 100%)}
+.forest-toolbar {position:absolute;z-index:4;top:calc(env(safe-area-inset-top,0px) + 24px);left:14px;right:14px;display:grid;grid-template-columns:52px minmax(0,1fr) 54px;gap:5px;align-items:start}
+.forest-brand{text-align:center;text-shadow:0 2px 9px #0c2818bd;padding:3px 0 0}
+.forest-brand h1{margin:0;color:#fffdf2;font-style:italic;font-weight:800;letter-spacing:-.035em;font-size:clamp(23px,7vw,37px);white-space:nowrap}
+.forest-leaf{font-style:normal;font-size:.75em;vertical-align:4%}
+.forest-brand p{margin:5px 0 0;font-size:clamp(11px,3.1vw,15px);font-weight:800;letter-spacing:-.045em;color:#fffdf0;white-space:nowrap}
+.forest-menu-button{border:0;background:transparent;color:white;width:49px;height:52px;font-size:35px;line-height:1;text-shadow:0 2px 7px #123521;padding:0}
+.forest-avatar{position:relative;display:grid;place-items:center;width:48px;height:48px;border:3px solid #fff5df;border-radius:50%;background:linear-gradient(145deg,#f8efdc,#8ab96c);box-shadow:0 3px 15px #10261977;color:#37503c;font-size:19px;font-weight:900}
+#forestAvatarContent{display:grid;place-items:center;width:100%;height:100%;overflow:hidden;border-radius:50%}
+#forestAvatarContent img{width:100%;height:100%;object-fit:cover}
+.forest-avatar-arrow{position:absolute;right:-7px;bottom:-3px;color:#fff;font-size:19px;text-shadow:0 1px 4px #243a2a}
+.forest-mode-region{position:absolute;z-index:2;right:clamp(4px,2.5vw,18px);top:clamp(200px,34dvh,350px);width:min(53%,246px)}
+.forest-medallion{width:62px;height:62px;border-radius:50%;margin:0 4px 12px auto;display:grid;place-items:center;border:6px ridge #aa6e30;box-shadow:inset 0 0 0 3px #ebca76,0 8px 15px #112a1a88;color:#41692f;background:radial-gradient(circle,#f6dfad,#c99750 74%,#72461e);transform:rotate(-8deg);font-size:26px}
+.forest-sign-post{display:grid;gap:10px;justify-items:end}
+.forest-wood-sign{position:relative;min-height:clamp(63px,8.6dvh,87px);width:100%;border:2px solid #805227;border-radius:19px 11px 16px 13px;padding:8px 9px 8px 8px;display:flex;align-items:center;gap:6px;color:#352316;background:repeating-linear-gradient(0deg,transparent 0 7px,#fff6d621 8px 9px,transparent 10px 15px),linear-gradient(95deg,#9b6535 0%,#f2d5a0 9%,#f3dfb7 62%,#c69a65 92%,#7e4e2c 100%);box-shadow:inset 0 2px 4px #fff7cf,inset 0 -3px 6px #6b451b77,1px 6px 9px #0d24176b;text-align:left;transform:rotate(-1deg);transition:transform .14s ease,filter .14s ease}
+.forest-wood-sign:nth-child(even){transform:rotate(1.5deg);width:97%}
+.forest-wood-sign:active{transform:scale(.975)}
+.forest-wood-sign:hover{filter:brightness(1.075)}
+.forest-wood-sign:focus-visible,.forest-menu-button:focus-visible,.forest-avatar:focus-visible{outline:3px solid #fff0aa;outline-offset:3px}
+.forest-wood-sign:before,.forest-wood-sign:after{content:"";position:absolute;left:12px;right:12px;height:1px;border-top:1px solid #703d1e3b;pointer-events:none}
+.forest-wood-sign:before{top:5px}.forest-wood-sign:after{bottom:5px}
+.forest-sign-symbol{width:33px;height:33px;flex:0 0 33px;display:grid;place-items:center;border-radius:50%;background:#c08c4d;border:2px solid #e8c785;color:#6b381a;font-family:serif;font-size:24px;line-height:1;box-shadow:inset 0 2px 4px #805329}
+.forest-sign-label{min-width:0;flex:1;display:block;text-align:center}
+.forest-sign-label strong{display:block;font-weight:1000;font-size:clamp(15px,4.5vw,23px);white-space:nowrap;letter-spacing:-.055em}
+.forest-sign-label small{display:block;margin-top:1px;font-size:clamp(9px,2.5vw,12px);white-space:nowrap;font-weight:750}
+.forest-explorer-party{position:absolute;left:4%;bottom:clamp(70px,17dvh,180px);display:flex;flex-direction:column;align-items:center;max-width:38%;filter:drop-shadow(0 6px 7px #11362688);pointer-events:none}
+.forest-child{display:grid;place-items:center;width:65px;height:70px;border-radius:50% 50% 25% 25%;background:radial-gradient(circle at 55% 10%,#f0d6a6,#846b45);font-size:45px;box-shadow:inset 0 2px 6px #fff1c1a1}
+.forest-guide{width:65px;height:80px;object-fit:contain;margin-top:-15px;margin-left:60px}
+.forest-companion-name{margin-top:-3px;padding:4px 10px;border-radius:50px;background:#245340ab;font-size:11px;font-weight:800;text-shadow:0 1px 3px #143;white-space:nowrap}
+.forest-safe-label{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:11px;font-weight:750;text-shadow:0 2px 5px #17372a}
+.forest-menu-sheet{position:absolute;z-index:8;top:calc(env(safe-area-inset-top,0px) + 92px);left:14px;width:min(230px,75%);padding:13px;background:#fff9e7f4;color:#29422f;border:2px solid #d0aa69;border-radius:18px;box-shadow:0 10px 30px #092d16b5}
+.forest-menu-sheet[hidden]{display:none}
+.forest-menu-sheet strong{display:block;margin-bottom:10px}
+.forest-menu-sheet button{display:block;width:100%;min-height:43px;margin-top:5px;padding:9px 12px;text-align:left;border:0;border-radius:9px;background:#e6efd8;color:#243f2e;font-weight:800;font-size:13px}
+@media(max-height:670px){.forest-toolbar{top:10px}.forest-mode-region{top:27dvh}.forest-medallion{width:42px;height:42px;font-size:20px;margin-bottom:6px}.forest-sign-post{gap:6px}.forest-wood-sign{min-height:55px}.forest-explorer-party{bottom:10dvh;transform:scale(.8);transform-origin:bottom left}.forest-safe-label{display:none}}
+@media(max-width:360px){.forest-mode-region{width:57%}.forest-brand h1{font-size:22px}.forest-sign-label strong{font-size:15px}.forest-wood-sign{padding:6px;min-height:59px}.forest-sign-symbol{width:27px;height:27px;flex-basis:27px;font-size:19px}}
+
+/* The crew picker stays available from HOME menu, not overlapping wooden signs. */
+body:has(.home-golden) .taky-pick-launch {display:none !important}
+
+/* New explorers see the forest, not the old detective academy skin. */
+.app-shell:has(.onboard){
+ background:#244c38 url("./assets/world/hide_seek_forest_asset.png") center/cover fixed;
+}
+.app-shell:has(.onboard) .top-safe{background:#f8f7e8d9}
+.app-shell:has(.onboard) .onboard-head{
+ border-radius:19px;padding:14px 10px;margin-bottom:10px;
+ background:#113b2bd9;color:#fff5dc;
+ box-shadow:0 8px 28px #17352177;
+}
+.app-shell:has(.onboard) .onboard-head h1,
+.app-shell:has(.onboard) .onboard-head p{color:#fff5dc}
+.app-shell:has(.onboard) .card,.app-shell:has(.onboard) .guide-card{
+ background:#fffaf1ee;backdrop-filter:blur(9px);
+}
+/* Crew chooser is invoked from the explicit HOME menu, never over a mode sign. */
+body:has(.home-golden) .taky-pick-launch{display:none!important}
