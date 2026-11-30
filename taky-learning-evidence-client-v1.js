@@ -74,18 +74,22 @@ function scopeHint(event={},options={}){
   const ls=object(p.learning_scope)?p.learning_scope:{};
   const allowAmbientScope=options.allowAmbientScope===true;
   const u=allowAmbientScope?urlScope():{},b=allowAmbientScope?bridgeContext(app):{};
-  const target=clean(ls.learning_target_id||p.learning_target_id||p.lexical_id||p.word_id||p.item_id||u.learning_target_id);
+  const decoderTarget=clean(p.learning_target_id);
   const isTermDecoderRetrieval=app==='hide-seek'
     &&clean(event.type||event.event_type)==='RETRIEVAL_ATTEMPT_RESULT'
     &&clean(p.instrument_version)==='HIDE_TERM_DECODER_V1'
-    &&/^term:[a-zA-Z0-9][a-zA-Z0-9_-]{1,95}$/.test(target);
+    // Accept real Unicode catalog IDs but reject whitespace, paths and URLs.
+    &&/^term:[\p{L}\p{N}][\p{L}\p{N}_:\-]{1,95}$/u.test(decoderTarget);
+  // HideSeekBridge adds an ambient learning_scope from the previous task.
+  // For a verified TERM_DECODER instrument, its explicit selected term must
+  // take precedence; otherwise a stale task target can misattribute evidence.
+  const target=isTermDecoderRetrieval?decoderTarget:
+    clean(ls.learning_target_id||p.learning_target_id||p.lexical_id||p.word_id||p.item_id||u.learning_target_id);
   return {
     member_id:clean(event.child_id||ls.member_id||p.member_id||b.child_id||u.member_id),
-    subject:clean(ls.subject||p.subject||u.subject),
-    // Only the exact TERM_DECODER retrieval instrument owns this default.
-    // General tasks and arbitrary browser evidence cannot infer a skill scope.
-    concept_skill_target:clean(ls.concept_skill_target||p.concept_skill_target||u.concept_skill_target||
-      (isTermDecoderRetrieval?'vocabulary':'')),
+    subject:isTermDecoderRetrieval?clean(p.subject):clean(ls.subject||p.subject||u.subject),
+    concept_skill_target:isTermDecoderRetrieval?'vocabulary':
+      clean(ls.concept_skill_target||p.concept_skill_target||u.concept_skill_target),
     learning_target_id:target
   };
 }
@@ -146,6 +150,8 @@ function runtime(){
   if(!r||typeof r.getToken!=='function'||typeof r.getFamilyId!=='function'||!clean(r.apiBaseUrl))return null;
   return r;
 }
+const verifiedReceipts=new WeakSet();
+const isVerifiedReceiptEvent=event=>verifiedReceipts.delete(event);
 let flushing=false,flushRequested=false;
 async function flush(){
   if(flushing){flushRequested=true;return {ok:false,reason:'FLUSH_IN_PROGRESS'};}
@@ -191,6 +197,14 @@ async function flush(){
       q=readQueue().filter(x=>x.key!==row.key);
       writeQueue(q);
       stats.acked++;
+      if(body.acknowledgement_kind==='REAL_EVIDENCE_RECEIPT'){
+        const event=new CustomEvent('taky-learning-evidence-receipt',{detail:Object.freeze({
+          member_id:built.packet.context.member_id,subject:built.packet.context.subject,
+          event_id:row.event_id
+        })});
+        verifiedReceipts.add(event);
+        window.dispatchEvent(event);
+      }
     }
     return {ok:true,...stats,pending:readQueue().length};
   }finally{
@@ -254,7 +268,7 @@ document.addEventListener('click',event=>{
 setTimeout(kick,120);
 
 window.TakyLearningEvidenceClientV1=Object.freeze({
-  version:VERSION,enqueue,flush,scan,pending:()=>clone(readQueue()),acked:()=>clone(readAcked()),
+  version:VERSION,enqueue,flush,scan,isVerifiedReceiptEvent,pending:()=>clone(readQueue()),acked:()=>clone(readAcked()),
   buildPacket,stripProofFields,scopeHint
 });
 })();

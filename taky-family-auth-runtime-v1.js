@@ -91,6 +91,7 @@ function clear(){
   provider=null;
   try{delete window.TAKY_FAMILY_RUNTIME}catch{window.TAKY_FAMILY_RUNTIME=undefined}
   document.documentElement.dataset.takyCentralAuth='UNBOUND';
+  try{window.dispatchEvent(new CustomEvent('taky-central-auth-cleared'))}catch{}
 }
 
 window.TakyFamilyAuthRuntimeV1={

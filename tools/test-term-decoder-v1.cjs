@@ -182,6 +182,7 @@ assert.equal(api.snapshot().cardCount, 26);
   global.fetch = async () => ({ ok:true, json:async () => dataset });
   global.CustomEvent = class { constructor(type, init){ this.type = type; this.detail = init?.detail; } };
   window.dispatchEvent = () => {};
+  window.addEventListener = () => {};
   document.documentElement = { dataset:{} };
   require('../hide-learning-term-loader-v1.js');
   const L = window.HideLearningTermLoaderV1;

@@ -68,12 +68,13 @@ function registerHttpProvider({baseUrl,getToken,getFamilyId,fetchImpl=fetch}={})
 async function resolve(memberId) {
   const id = String(memberId || '');
   if (!id) return { source: 'NONE', projection: null };
-  const local = cached(id);
-  if (local) return { source: 'LOCAL_CACHE', projection: local };
+  // A member-only local cache is not bound to family identity. It must not
+  // authorize reading a child's avatar, especially after family switching.
   if (!provider) return { source: 'NONE', projection: null };
   const remote = clean(await provider.get(id));
   if (!remote) return { source: 'NONE', projection: null };
-  return { source: 'PROVIDER', projection: cache(remote) };
+  if(remote.member_id!==id)throw new Error('CHARACTER_PROFILE_MEMBER_MISMATCH');
+  return { source: 'VERIFIED_PROVIDER', projection: cache(remote) };
 }
 
 window.HideFamilyCharacterProfileAdapterV1 = {

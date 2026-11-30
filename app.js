@@ -3,7 +3,14 @@ const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 globalThis.HideExplorerCrewInboundCrewEvent=new URLSearchParams(location.search).get('crew_event')||'';
 const APP_REV="REV_07";
 const SCHEMA_VERSION=7;
-const STORAGE_KEY="zpd_word_state";
+// A central family member must never inherit a different child's legacy
+// single-browser word state. Preserve legacy data separately for explicit
+// ownership review; use scoped records after verified login.
+const BASE_STORAGE_KEY="zpd_word_state";
+const SCOPED_PROFILE_MARKER="zpd_member_scope_ever_bound_v1";
+const GUEST_STORAGE_KEY="zpd_word_state_guest_v1";
+let STORAGE_KEY=(localStorage.getItem(SCOPED_PROFILE_MARKER)||new URLSearchParams(location.search).has('child_id'))
+  ?GUEST_STORAGE_KEY:BASE_STORAGE_KEY;
 const LEGACY_KEYS=["zpd_rev06_state"];
 const DEFAULT_WORDS=[
 {id:"w1",eng:"environment",kor:"환경",example:"We should protect the environment.",wrong:2,pass:0,hint:0,learningStats:{}},
@@ -53,7 +60,7 @@ function migrate(raw){
  return s;
 }
 function load(){
- try{let raw=localStorage.getItem(STORAGE_KEY);if(!raw){for(const k of LEGACY_KEYS){raw=localStorage.getItem(k);if(raw)break}}return raw?migrate(JSON.parse(raw)):clone(DEFAULT_STATE)}catch{return clone(DEFAULT_STATE)}
+ try{let raw=localStorage.getItem(STORAGE_KEY);if(!raw&&STORAGE_KEY===BASE_STORAGE_KEY){for(const k of LEGACY_KEYS){raw=localStorage.getItem(k);if(raw)break}}return raw?migrate(JSON.parse(raw)):clone(DEFAULT_STATE)}catch{return clone(DEFAULT_STATE)}
 }
 let S=load(),currentTab="home",viewStack=[],runtimeApiKey=sessionStorage.getItem("zpd_runtime_api_key")||"",selectedGuide=S.guide.id||"fox",selectedGuideName=S.guide.name||"",selectedProfileFile=null,selectedTile=null,codeSession=null,codeTimer=null,selectedKey=null,toastTimer=null;
 function save(){S.schemaVersion=SCHEMA_VERSION;S.appRevision=APP_REV;

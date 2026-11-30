@@ -24,6 +24,13 @@ const readContext=()=>{
   try{
     const p=new URLSearchParams(location.search);
     const bridge=window.HideSeekBridge?.context?.()||{};
+    const verified=window.HideMemberProfileConsumerV1?.status?.();
+    // A URL or legacy local grade never outranks the centrally verified child.
+    if(verified?.state==='BOUND'&&verified.member_id&&verified.profile?.schoolStage){
+      const school_stage=verified.profile.schoolStage;
+      return {...Object.fromEntries(CONTEXT_KEYS.map(k=>[k,clean(p.get(k)||bridge[k])])),
+        age:'',school_grade:school_stage,school_stage,child_id:verified.member_id};
+    }
     return Object.fromEntries(CONTEXT_KEYS.map(k=>[k,clean(p.get(k)||bridge[k])]));
   }catch{return Object.fromEntries(CONTEXT_KEYS.map(k=>[k,'']))}
 };
@@ -271,7 +278,9 @@ async function tryLive(ctx,gradeContext,subject,decoder){
     if(liveGrade.state!=='RESOLVED')throw new Error('LIVE_'+liveGrade.reason);
     const adapted=adaptCards(body.cards,applyEvidenceStep(liveGrade,lc.evidence_band_step),{recommendations:body.term_recommendations});
     if(!adapted.cards.length)throw new Error('LIVE_NO_GRADE_ELIGIBLE_TERMS');
+    if(readContext().child_id!==ctx.child_id)throw new Error('LIVE_MEMBER_CONTEXT_CHANGED');
     const result=bind(decoder,adapted,{
+      member_id:ctx.child_id,
       projection_version:body.term_response_version||null,
       generated_by:body.authority||'TAKY_LEARNING_ENGINE_CORE',
       authority_class:'AUTHENTICATED_LIVE_LEARNING_ENGINE',
@@ -340,6 +349,30 @@ async function boot(){
 }
 // Subject selection for the existing Hide UI: reuse Learning Engine projection, never infer a grade.
 // Static projection is the local fallback; this action does not call a paid/external API.
+const refreshPermits=new WeakSet();
+let refreshTimer=null,refreshFlight=null,refreshPending=false;
+function scheduleRefresh(subject){
+  if(refreshFlight){refreshPending=true;return;}
+  if(refreshTimer!==null)clearTimeout(refreshTimer);
+  refreshTimer=setTimeout(()=>{
+    refreshTimer=null;
+    const permit={force_refresh:true};refreshPermits.add(permit);
+    refreshFlight=projectSubject(subject,permit).finally(()=>{
+      refreshFlight=null;
+      if(refreshPending){refreshPending=false;scheduleRefresh(subject);}
+    });
+  },40);
+}
+window.addEventListener('taky-hide-member-profile-bound',()=>{
+  // Reproject once the trusted member profile replaces the route's grade.
+  void boot();
+});
+window.addEventListener('taky-learning-evidence-receipt',event=>{
+  if(!window.TakyLearningEvidenceClientV1?.isVerifiedReceiptEvent?.(event))return;
+  const ctx=readContext(),subject=SUBJECT_MAP[clean(ctx.subject).toUpperCase()]||SUBJECT_MAP[ctx.subject];
+  if(event.detail?.member_id!==ctx.child_id||clean(event.detail?.subject).toUpperCase()!==subject)return;
+  scheduleRefresh(subject);
+});
 async function projectSubject(rawSubject,additionalContext={}){
   const subject=SUBJECT_MAP[clean(rawSubject).toUpperCase()]||SUBJECT_MAP[clean(rawSubject)]||null;
   if(!['KOREAN','SOCIAL','SCIENCE','MATH'].includes(subject))
@@ -352,8 +385,14 @@ async function projectSubject(rawSubject,additionalContext={}){
   if(!decoder)return {state:'DECODER_MISSING',subject};
   const existing=decoder.snapshot?.()?.engineProjection;
   if(existing?.source_kind==='LIVE_SERVER'){
-    if(existing.subject!==subject||existing.school_stage!==gradeContext.school_stage)
+    if((existing.member_id&&existing.member_id!==ctx.child_id)||existing.subject!==subject||existing.school_stage!==gradeContext.school_stage)
       return {state:'READY_ASSIGNED_SUBJECT_CONFLICT',subject};
+    if(refreshPermits.has(additionalContext)){
+      refreshPermits.delete(additionalContext);
+      const live=await tryLive(ctx,gradeContext,subject,decoder);
+      if(live)return live;
+      return failClosed('LIVE_REFRESH_UNAVAILABLE',{subject},decoder);
+    }
     return {state:'BOUND',source:'LIVE_SERVER_REUSE',subject,school_stage:gradeContext.school_stage};
   }
   return loadStatic(gradeContext,subject,decoder);

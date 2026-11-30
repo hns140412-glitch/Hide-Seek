@@ -336,7 +336,7 @@
   function wrapSaveForBridge() {
     save = function bridgedSave() {
       originalSave();
-      if (bridgePersisting) return;
+      if (bridgePersisting || globalThis.HideProfileBindingInProgress===true) return;
       ensureCaptureResumeChip();
       ensureBaseCampChip();
       snapshotChanged();
@@ -353,9 +353,11 @@
   }
 
   async function syncFamilyCharacterProfile() {
-    const memberId = getContext().child_id || null;
+    const verified=window.HideMemberProfileConsumerV1?.status?.();
+    const memberId=verified?.state==='BOUND'?verified.member_id:null;
+    const verifiedFamily=verified?.family_id||null;
     const adapter = window.HideFamilyCharacterProfileAdapterV1;
-    if (!memberId || !adapter) return { state:'NO_BINDING' };
+    if(!memberId||!adapter)return {state:'VERIFIED_MEMBER_REQUIRED'};
     try {
       const resolved = await adapter.resolve(memberId);
       const p = resolved?.projection;
@@ -369,6 +371,10 @@
           if (runtimeRef) assetSource = 'SIGNED_READ';
         } catch {}
       }
+      const stillBound=window.HideMemberProfileConsumerV1?.status?.();
+      if(stillBound?.state!=='BOUND'||stillBound.member_id!==memberId||
+         stillBound.family_id!==verifiedFamily||p.member_id!==memberId)
+        return {state:'STALE_CHARACTER_PROFILE_ABORTED'};
       S.profile = {
         ...(S.profile || {}),
         memberId: p.member_id,
@@ -394,7 +400,8 @@
     document.documentElement.dataset.hideBridge = BRIDGE_VERSION;
     bootContext();
     wrapSaveForBridge();
-    void syncFamilyCharacterProfile();
+    // Character assets follow only an independently verified family member.
+    // Never resolve them against an unauthenticated child_id query parameter.
     ensureCaptureResumeChip();
     ensureBaseCampChip();
     normalizeBrandAttributes();
@@ -414,6 +421,7 @@
       sendToSnap,
       requestImaginationCloud,
       syncFamilyCharacterProfile,
+      resetProfileBaseline:()=>{lastSnapshot=JSON.stringify(buildTaskSnapshot())},
       isSafeUpdatePoint
     });
   }
